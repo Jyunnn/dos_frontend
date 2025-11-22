@@ -34,6 +34,20 @@
       <div class="mt-8">
         <ActivityLog :logs="activityLogs" />
       </div>
+
+      <!-- 功能卡片區域 (單行三列) -->
+      <div class="mt-6">
+        <h3 class="text-lg font-semibold mb-4 dark:text-white text-gray-800">系統功能</h3>
+        <div class="grid grid-cols-3 gap-4">
+          <FeatureCard
+            v-for="feature in features"
+            :key="feature.id"
+            :title="feature.title"
+            :description="feature.description"
+            :icon="feature.icon"
+          />
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -43,6 +57,7 @@ import ActionButton from './ActionButton.vue'
 import DataVisualization from './DataVisualization.vue'
 import MetricsPanel from './MetricsPanel.vue'
 import ActivityLog from './ActivityLog.vue'
+import FeatureCard from './FeatureCard.vue'
 import { ref } from 'vue'
 
 const quickActions = [
@@ -58,6 +73,27 @@ const activityLogs = ref([
   { id: 3, timestamp: '14:01', message: '數據同步完成', type: 'success' },
   { id: 4, timestamp: '13:45', message: '系統性能優化', type: 'warning' }
 ])
+
+const features = [
+  {
+    id: 1,
+    title: '數據分析',
+    description: '實時數據處理與智能分析',
+    icon: 'chart'
+  },
+  {
+    id: 2,
+    title: '系統監控',
+    description: '全方位系統健康監控',
+    icon: 'monitor'
+  },
+  {
+    id: 3,
+    title: '自動化流程',
+    description: '智能化工作流程管理',
+    icon: 'automation'
+  }
+]
 
 const handleAction = (actionId) => {
   console.log(`執行操作: ${actionId}`)

@@ -18,15 +18,24 @@
         </p>
       </div>
 
-      <!-- 功能卡片 -->
-      <div class="space-y-6 flex-1">
-        <FeatureCard
-          v-for="feature in features"
-          :key="feature.id"
-          :title="feature.title"
-          :description="feature.description"
-          :icon="feature.icon"
-        />
+      <!-- 主要內容區域 -->
+      <div class="flex-1 flex flex-col justify-center">
+        <!-- 可以在這裡添加其他左側內容 -->
+        <div class="text-center">
+          <div class="w-32 h-32 mx-auto mb-6 rounded-full bg-gradient-to-br from-blue-500/20 to-purple-600/20 flex items-center justify-center">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+              <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" />
+              </svg>
+            </div>
+          </div>
+          <p class="text-lg dark:text-gray-300 text-gray-600 mb-4">
+            智能化管理平台
+          </p>
+          <p class="text-sm dark:text-gray-400 text-gray-500">
+            提供全方位的系統監控與數據分析解決方案
+          </p>
+        </div>
       </div>
 
       <!-- 狀態指示器 -->
@@ -44,26 +53,5 @@
 </template>
 
 <script setup>
-import FeatureCard from './FeatureCard.vue'
-
-const features = [
-  {
-    id: 1,
-    title: '數據分析',
-    description: '實時數據處理與智能分析',
-    icon: 'chart'
-  },
-  {
-    id: 2,
-    title: '系統監控',
-    description: '全方位系統健康監控',
-    icon: 'monitor'
-  },
-  {
-    id: 3,
-    title: '自動化流程',
-    description: '智能化工作流程管理',
-    icon: 'automation'
-  }
-]
+// 左側面板現在專注於品牌展示和概述
 </script>
