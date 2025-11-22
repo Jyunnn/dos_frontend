@@ -9,12 +9,12 @@ const { isDark } = useTheme()
 </script>
 
 <template>
-  <div class="min-h-screen w-full tech-gradient transition-all duration-300">
+  <div class="h-screen w-full tech-gradient transition-all duration-300 overflow-hidden">
     <!-- 主題切換按鈕 -->
     <ThemeToggle />
     
     <!-- 主要版型 -->
-    <div class="flex min-h-screen">
+    <div class="flex h-screen">
       <!-- 左側面板 (50% 寬度) -->
       <div class="w-1/2 border-r dark:border-gray-700/50 border-gray-200/50">
         <LeftPanel />
