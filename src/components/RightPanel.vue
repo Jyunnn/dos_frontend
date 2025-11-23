@@ -13,14 +13,25 @@
         <div>
           <h2 class="text-2xl font-semibold mb-6 dark:text-white text-gray-800">控制面板</h2>
           
-          <!-- 快速操作按鈕 -->
-          <div class="grid grid-cols-2 gap-4">
+          <!-- 快速操作按鈕 (已註解) -->
+          <!-- <div class="grid grid-cols-2 gap-4">
             <ActionButton
               v-for="action in quickActions"
               :key="action.id"
               :title="action.title"
               :color="action.color"
               @click="handleAction(action.id)"
+            />
+          </div> -->
+
+          <!-- 水塔監控區域 -->
+          <div class="grid grid-cols-4 gap-4">
+            <WaterTank
+              v-for="tank in waterTanks"
+              :key="tank.id"
+              :title="tank.title"
+              :waterLevel="tank.waterLevel"
+              :status="tank.status"
             />
           </div>
         </div>
@@ -60,14 +71,24 @@ import DataVisualization from './DataVisualization.vue'
 import MetricsPanel from './MetricsPanel.vue'
 import ActivityLog from './ActivityLog.vue'
 import FeatureCard from './FeatureCard.vue'
-import { ref } from 'vue'
+import WaterTank from './WaterTank.vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 
-const quickActions = [
-  { id: 'deploy', title: '部署', color: 'blue' },
-  { id: 'backup', title: '備份', color: 'green' },
-  { id: 'restart', title: '重啟', color: 'orange' },
-  { id: 'optimize', title: '優化', color: 'purple' }
-]
+// 快速操作按鈕 (已註解)
+// const quickActions = [
+//   { id: 'deploy', title: '部署', color: 'blue' },
+//   { id: 'backup', title: '備份', color: 'green' },
+//   { id: 'restart', title: '重啟', color: 'orange' },
+//   { id: 'optimize', title: '優化', color: 'purple' }
+// ]
+
+// 水塔監控數據
+const waterTanks = ref([
+  { id: 1, title: '主水塔 A', waterLevel: 85, status: 'normal' },
+  { id: 2, title: '主水塔 B', waterLevel: 65, status: 'normal' },
+  { id: 3, title: '備用水塔', waterLevel: 32, status: 'warning' },
+  { id: 4, title: '應急水塔', waterLevel: 15, status: 'error' }
+])
 
 const activityLogs = ref([
   { id: 1, timestamp: '14:32', message: '系統自動備份完成', type: 'success' },
@@ -97,10 +118,49 @@ const features = [
   }
 ]
 
-const handleAction = (actionId) => {
-  console.log(`執行操作: ${actionId}`)
-  // 這裡可以添加具體的操作邏輯
+// 模擬水塔數據更新
+const updateWaterTanks = () => {
+  waterTanks.value.forEach(tank => {
+    // 模擬水位變化 (每次更新減少 1-3%)
+    const decrease = Math.random() * 3 + 1
+    tank.waterLevel = Math.max(0, Math.round((tank.waterLevel - decrease) * 10) / 10)
+    
+    // 根據水位更新狀態
+    if (tank.waterLevel < 20) {
+      tank.status = 'error'
+    } else if (tank.waterLevel < 40) {
+      tank.status = 'warning'
+    } else {
+      tank.status = 'normal'
+    }
+    
+    // 如果水位太低，模擬補水 (20% 機率)
+    if (tank.waterLevel < 10 && Math.random() < 0.2) {
+      tank.waterLevel = Math.min(100, tank.waterLevel + Math.random() * 30 + 50)
+      tank.status = 'normal'
+    }
+  })
 }
+
+// 註解掉的處理函數
+// const handleAction = (actionId) => {
+//   console.log(`執行操作: ${actionId}`)
+//   // 這裡可以添加具體的操作邏輯
+// }
+
+// 定期更新水塔數據
+let waterTankInterval
+
+onMounted(() => {
+  // 每10秒更新一次水塔數據
+  waterTankInterval = setInterval(updateWaterTanks, 10000)
+})
+
+onUnmounted(() => {
+  if (waterTankInterval) {
+    clearInterval(waterTankInterval)
+  }
+})
 </script>
 
 <style scoped>

@@ -28,70 +28,55 @@
         />
         
         <!-- 房間區域 -->
-        <!-- 會議室 1 -->
-        <g class="room" data-room="meeting-1">
-          <rect x="70" y="70" width="150" height="100" :fill="roomColors.meeting1" :stroke="isDark ? '#4b5563' : '#9ca3af'" stroke-width="1" />
-          <text x="145" y="125" text-anchor="middle" :fill="isDark ? '#f3f4f6' : '#374151'" font-size="12" font-family="Arial, sans-serif">會議室 1</text>
-          <!-- 佔用指示燈 -->
-          <circle cx="200" cy="90" r="4" :fill="roomStatus.meeting1 ? '#ef4444' : '#10b981'" class="pulse-slow" />
+        <!-- 動態渲染所有房間 -->
+        <g
+          v-for="room in mapData.rooms"
+          :key="room.id"
+          class="room"
+          :data-room="room.id"
+        >
+          <rect
+            :x="room.x"
+            :y="room.y"
+            :width="room.width"
+            :height="room.height"
+            :fill="getRoomColor(room)"
+            :stroke="isDark ? '#4b5563' : '#9ca3af'"
+            stroke-width="1"
+          />
+          <text
+            :x="room.x + room.width / 2"
+            :y="room.y + room.height / 2"
+            text-anchor="middle"
+            :fill="isDark ? '#f3f4f6' : '#374151'"
+            font-size="12"
+            font-family="Arial, sans-serif"
+          >
+            {{ room.name }}
+          </text>
+          <!-- 佔用指示燈 (特定房間) -->
+          <circle
+            v-if="roomStatus[room.id] !== undefined"
+            :cx="room.x + room.width - 20"
+            :cy="room.y + 20"
+            r="4"
+            :fill="roomStatus[room.id] ? '#ef4444' : '#10b981'"
+            class="pulse-slow"
+          />
         </g>
         
-        <!-- 會議室 2 -->
-        <g class="room" data-room="meeting-2">
-          <rect x="70" y="190" width="150" height="100" :fill="roomColors.meeting2" :stroke="isDark ? '#4b5563' : '#9ca3af'" stroke-width="1" />
-          <text x="145" y="245" text-anchor="middle" :fill="isDark ? '#f3f4f6' : '#374151'" font-size="12" font-family="Arial, sans-serif">會議室 2</text>
-          <circle cx="200" cy="210" r="4" :fill="roomStatus.meeting2 ? '#ef4444' : '#10b981'" class="pulse-slow" />
-        </g>
-        
-        <!-- 開放辦公區 -->
-        <g class="room" data-room="open-office">
-          <rect x="250" y="70" width="300" height="220" :fill="roomColors.openOffice" :stroke="isDark ? '#4b5563' : '#9ca3af'" stroke-width="1" />
-          <text x="400" y="185" text-anchor="middle" :fill="isDark ? '#f3f4f6' : '#374151'" font-size="14" font-family="Arial, sans-serif">開放辦公區</text>
-          
-          <!-- 辦公桌 -->
-          <rect x="270" y="90" width="40" height="25" :fill="isDark ? '#6b7280' : '#e5e7eb'" stroke="none" />
-          <rect x="320" y="90" width="40" height="25" :fill="isDark ? '#6b7280' : '#e5e7eb'" stroke="none" />
-          <rect x="370" y="90" width="40" height="25" :fill="isDark ? '#6b7280' : '#e5e7eb'" stroke="none" />
-          <rect x="420" y="90" width="40" height="25" :fill="isDark ? '#6b7280' : '#e5e7eb'" stroke="none" />
-          <rect x="470" y="90" width="40" height="25" :fill="isDark ? '#6b7280' : '#e5e7eb'" stroke="none" />
-          
-          <rect x="270" y="140" width="40" height="25" :fill="isDark ? '#6b7280' : '#e5e7eb'" stroke="none" />
-          <rect x="320" y="140" width="40" height="25" :fill="isDark ? '#6b7280' : '#e5e7eb'" stroke="none" />
-          <rect x="370" y="140" width="40" height="25" :fill="isDark ? '#6b7280' : '#e5e7eb'" stroke="none" />
-          <rect x="420" y="140" width="40" height="25" :fill="isDark ? '#6b7280' : '#e5e7eb'" stroke="none" />
-          <rect x="470" y="140" width="40" height="25" :fill="isDark ? '#6b7280' : '#e5e7eb'" stroke="none" />
-        </g>
-        
-        <!-- CEO 辦公室 -->
-        <g class="room" data-room="ceo-office">
-          <rect x="570" y="70" width="160" height="120" :fill="roomColors.ceoOffice" :stroke="isDark ? '#4b5563' : '#9ca3af'" stroke-width="1" />
-          <text x="650" y="135" text-anchor="middle" :fill="isDark ? '#f3f4f6' : '#374151'" font-size="12" font-family="Arial, sans-serif">CEO 辦公室</text>
-          <circle cx="710" cy="90" r="4" :fill="roomStatus.ceoOffice ? '#ef4444' : '#10b981'" class="pulse-slow" />
-        </g>
-        
-        <!-- 茶水間 -->
-        <g class="room" data-room="kitchen">
-          <rect x="250" y="310" width="120" height="120" :fill="roomColors.kitchen" :stroke="isDark ? '#4b5563' : '#9ca3af'" stroke-width="1" />
-          <text x="310" y="375" text-anchor="middle" :fill="isDark ? '#f3f4f6' : '#374151'" font-size="12" font-family="Arial, sans-serif">茶水間</text>
-        </g>
-        
-        <!-- 休息區 -->
-        <g class="room" data-room="lounge">
-          <rect x="390" y="310" width="140" height="120" :fill="roomColors.lounge" :stroke="isDark ? '#4b5563' : '#9ca3af'" stroke-width="1" />
-          <text x="460" y="375" text-anchor="middle" :fill="isDark ? '#f3f4f6' : '#374151'" font-size="12" font-family="Arial, sans-serif">休息區</text>
-        </g>
-        
-        <!-- 伺服器機房 -->
-        <g class="room" data-room="server-room">
-          <rect x="570" y="210" width="160" height="220" :fill="roomColors.serverRoom" :stroke="isDark ? '#4b5563' : '#9ca3af'" stroke-width="1" />
-          <text x="650" y="325" text-anchor="middle" :fill="isDark ? '#f3f4f6' : '#374151'" font-size="12" font-family="Arial, sans-serif">伺服器機房</text>
-          <circle cx="710" cy="230" r="4" :fill="roomStatus.serverRoom ? '#10b981' : '#ef4444'" class="pulse-slow" />
-          
-          <!-- 伺服器機櫃 -->
-          <rect x="590" y="250" width="20" height="40" :fill="isDark ? '#059669' : '#34d399'" stroke="none" />
-          <rect x="620" y="250" width="20" height="40" :fill="isDark ? '#059669' : '#34d399'" stroke="none" />
-          <rect x="650" y="250" width="20" height="40" :fill="isDark ? '#059669' : '#34d399'" stroke="none" />
-          <rect x="680" y="250" width="20" height="40" :fill="isDark ? '#dc2626' : '#f87171'" stroke="none" />
+        <!-- 辦公桌 -->
+        <g v-if="mapData.desks">
+          <rect
+            v-for="desk in mapData.desks"
+            :key="desk.id"
+            :x="desk.x"
+            :y="desk.y"
+            :width="desk.width"
+            :height="desk.height"
+            :fill="isDark ? '#6b7280' : '#e5e7eb'"
+            stroke="none"
+          />
         </g>
         
         <!-- 門口 -->
@@ -99,7 +84,7 @@
         <text x="30" y="255" :fill="isDark ? '#f3f4f6' : '#374151'" font-size="10" font-family="Arial, sans-serif">入口</text>
         
         <!-- 溫度感測器 -->
-        <g v-for="sensor in temperatureSensors" :key="sensor.id" class="cursor-pointer" @click="showSensorInfo(sensor)">
+        <g v-for="sensor in mapData.sensors" :key="sensor.id" class="cursor-pointer" @click="showSensorInfo(sensor)">
           <circle :cx="sensor.x" :cy="sensor.y" r="6" :fill="getSensorColor(sensor.temperature)" class="hover:stroke-2" :stroke="isDark ? '#f3f4f6' : '#374151'" />
           <text :x="sensor.x" :y="sensor.y + 20" text-anchor="middle" :fill="isDark ? '#f3f4f6' : '#374151'" font-size="8">{{ sensor.temperature }}°C</text>
         </g>
@@ -153,48 +138,46 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useTheme } from '../composables/useTheme.js'
+import { useMapStore } from '../stores/mapStore.js'
 
 const { isDark } = useTheme()
+const { mapData, loadFromLocalStorage } = useMapStore()
 
 // 房間狀態
 const roomStatus = ref({
-  meeting1: false,
-  meeting2: true,
-  ceoOffice: true,
-  serverRoom: true
+  'meeting-1': false,
+  'meeting-2': true,
+  'ceo-office': true,
+  'server-room': true
 })
 
 // 顯示選項
 const showRoomStatus = ref(true)
 const showTemperature = ref(true)
 
-// 溫度感測器
-const temperatureSensors = ref([
-  { id: 1, x: 145, y: 120, temperature: 22.5 },
-  { id: 2, x: 400, y: 180, temperature: 24.2 },
-  { id: 3, x: 650, y: 130, temperature: 20.8 },
-  { id: 4, x: 650, y: 320, temperature: 18.5 }
-])
-
 // 最後更新時間
 const lastUpdate = ref('')
 
 // 房間顏色配置
-const roomColors = computed(() => ({
-  meeting1: roomStatus.value.meeting1 
-    ? (isDark.value ? '#7f1d1d' : '#fecaca') 
-    : (isDark.value ? '#064e3b' : '#d1fae5'),
-  meeting2: roomStatus.value.meeting2 
-    ? (isDark.value ? '#7f1d1d' : '#fecaca') 
-    : (isDark.value ? '#064e3b' : '#d1fae5'),
-  openOffice: isDark.value ? '#1e40af' : '#dbeafe',
-  ceoOffice: roomStatus.value.ceoOffice 
-    ? (isDark.value ? '#7f1d1d' : '#fecaca') 
-    : (isDark.value ? '#5b21b6' : '#e9d5ff'),
-  kitchen: isDark.value ? '#b45309' : '#fed7aa',
-  lounge: isDark.value ? '#065f46' : '#d1fae5',
-  serverRoom: isDark.value ? '#374151' : '#f3f4f6'
-}))
+const getRoomColor = (room) => {
+  const status = roomStatus.value[room.id]
+  
+  // 特殊房間的顏色邏輯
+  if (room.id === 'meeting-1' || room.id === 'meeting-2') {
+    return status 
+      ? (isDark.value ? '#7f1d1d' : '#fecaca') 
+      : (isDark.value ? '#064e3b' : '#d1fae5')
+  }
+  
+  if (room.id === 'ceo-office') {
+    return status 
+      ? (isDark.value ? '#7f1d1d' : '#fecaca') 
+      : (isDark.value ? '#5b21b6' : '#e9d5ff')
+  }
+  
+  // 其他房間使用預設顏色
+  return room.color || (isDark.value ? '#374151' : '#f3f4f6')
+}
 
 // 溫度感測器顏色
 const getSensorColor = (temperature) => {
@@ -228,16 +211,18 @@ const updateLastUpdateTime = () => {
 const simulateDataUpdate = () => {
   // 隨機更新房間狀態
   if (Math.random() < 0.3) {
-    const rooms = ['meeting1', 'meeting2', 'ceoOffice']
+    const rooms = ['meeting-1', 'meeting-2', 'ceo-office']
     const randomRoom = rooms[Math.floor(Math.random() * rooms.length)]
     roomStatus.value[randomRoom] = !roomStatus.value[randomRoom]
   }
   
   // 隨機更新溫度
-  temperatureSensors.value.forEach(sensor => {
-    const change = (Math.random() - 0.5) * 0.5
-    sensor.temperature = Math.round((sensor.temperature + change) * 10) / 10
-  })
+  if (mapData.value.sensors) {
+    mapData.value.sensors.forEach(sensor => {
+      const change = (Math.random() - 0.5) * 0.5
+      sensor.temperature = Math.round((sensor.temperature + change) * 10) / 10
+    })
+  }
   
   updateLastUpdateTime()
 }
@@ -245,6 +230,7 @@ const simulateDataUpdate = () => {
 let interval
 
 onMounted(() => {
+  loadFromLocalStorage()
   updateLastUpdateTime()
   interval = setInterval(simulateDataUpdate, 5000) // 每5秒更新一次
 })
