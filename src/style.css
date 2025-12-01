@@ -29,19 +29,57 @@ body {
 /* 科技感漸變背景 */
 .tech-gradient {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: relative;
 }
 
 .dark .tech-gradient {
-  background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+  background: linear-gradient(135deg, #0a0e27 0%, #1a1a3e 50%, #16213e 100%);
+}
+
+/* 現代化卡片背景 - 淺色模式 */
+.card-bg-light {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(10px);
+}
+
+/* 現代化卡片背景 - 深色模式 */
+.card-bg-dark {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(147, 51, 234, 0.1) 100%);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  backdrop-filter: blur(10px);
 }
 
 /* 霓虹光效 */
 .neon-glow {
-  box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.neon-glow:hover {
+  /* hover 時無額外陰影 */
 }
 
 .dark .neon-glow {
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+  /* 無陰影 */
+}
+
+.dark .neon-glow:hover {
+  /* 無陰影 */
+}
+
+/* 高級漸變文字 */
+.gradient-text {
+  background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dark .gradient-text {
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 /* 動畫效果 */
@@ -56,6 +94,32 @@ body {
   50% {
     opacity: .8;
   }
+}
+
+/* 發光脈衝效果 */
+.glow-pulse {
+  animation: glowPulse 2s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.5));
+  }
+  50% {
+    filter: drop-shadow(0 0 20px rgba(147, 51, 234, 0.7));
+  }
+}
+
+/* 漸變動畫 */
+.gradient-shift {
+  background-size: 200% 200%;
+  animation: gradientShift 8s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 /* 全局自定義滾動條樣式 */

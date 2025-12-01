@@ -93,20 +93,35 @@
                 </text>
               </g>
               
-              <!-- 辦公桌 -->
+              <!-- 設備 -->
               <g v-if="currentMode === 'desks'">
-                <rect
+                <g
                   v-for="desk in mapData.desks"
                   :key="desk.id"
-                  :x="desk.x"
-                  :y="desk.y"
-                  :width="desk.width"
-                  :height="desk.height"
-                  :fill="selectedDesk?.id === desk.id ? '#10b981' : (isDark ? '#6b7280' : '#e5e7eb')"
-                  stroke="none"
                   class="cursor-pointer hover:opacity-80 transition-opacity"
                   @click.stop="selectDesk(desk)"
-                />
+                >
+                  <rect
+                    :x="desk.x"
+                    :y="desk.y"
+                    :width="desk.width"
+                    :height="desk.height"
+                    :fill="selectedDesk?.id === desk.id ? '#10b981' : (isDark ? '#6b7280' : '#e5e7eb')"
+                    :stroke="isDark ? '#4b5563' : '#9ca3af'"
+                    stroke-width="1"
+                  />
+                  <text
+                    :x="desk.x + desk.width / 2"
+                    :y="desk.y + desk.height / 2 + 2"
+                    text-anchor="middle"
+                    :fill="isDark ? '#f3f4f6' : '#374151'"
+                    font-size="8"
+                    font-family="Arial, sans-serif"
+                    class="pointer-events-none"
+                  >
+                    {{ desk.name?.substring(0, 4) }}
+                  </text>
+                </g>
               </g>
               
               <!-- 感測器 -->
@@ -275,6 +290,189 @@
             </button>
           </div>
           
+          <!-- 設備編輯 -->
+          <div v-else-if="currentMode === 'desks' && selectedDesk" class="space-y-3">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                設備名稱
+              </label>
+              <input
+                v-model="selectedDesk.name"
+                type="text"
+                class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+              />
+            </div>
+            
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">X</label>
+                <input
+                  v-model.number="selectedDesk.x"
+                  type="number"
+                  class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Y</label>
+                <input
+                  v-model.number="selectedDesk.y"
+                  type="number"
+                  class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                />
+              </div>
+            </div>
+            
+            <!-- 注油器管理 -->
+            <div class="border-t pt-3 mt-3">
+              <div class="flex justify-between items-center mb-2">
+                <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300">注油器列表 ({{ selectedDesk.injectors?.length || 0 }})</h4>
+                <button
+                  @click="showAddInjectorForm = !showAddInjectorForm"
+                  class="px-2 py-1 text-xs bg-green-500 hover:bg-green-600 text-white rounded transition-colors"
+                >
+                  {{ showAddInjectorForm ? '取消' : '新增' }}
+                </button>
+              </div>
+              
+              <!-- 新增注油器表單 -->
+              <div v-if="showAddInjectorForm" class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg mb-3 space-y-2">
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">注油器名稱</label>
+                  <input
+                    v-model="newInjector.name"
+                    type="text"
+                    placeholder="例: 注油機A"
+                    class="w-full px-2 py-1 text-sm rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  />
+                </div>
+                
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">規格</label>
+                    <input
+                      v-model="newInjector.specification"
+                      type="text"
+                      placeholder="例: 02: 200ml"
+                      class="w-full px-2 py-1 text-sm rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">循環時間</label>
+                    <input
+                      v-model="newInjector.cycleSetting"
+                      type="text"
+                      placeholder="例: 11: 60 hours"
+                      class="w-full px-2 py-1 text-sm rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                    />
+                  </div>
+                </div>
+                
+                <button
+                  @click="addNewInjector"
+                  class="w-full px-2 py-1 text-sm bg-green-500 hover:bg-green-600 text-white rounded transition-colors"
+                >
+                  確認新增
+                </button>
+              </div>
+              
+              <!-- 注油器列表 -->
+              <div class="space-y-2 max-h-48 overflow-y-auto">
+                <div
+                  v-if="selectedDesk.injectors && selectedDesk.injectors.length > 0"
+                  v-for="injector in selectedDesk.injectors"
+                  :key="injector.id"
+                  @click="selectInjector(injector)"
+                  class="p-2 rounded-lg cursor-pointer transition-colors border"
+                  :class="selectedInjector?.id === injector.id
+                    ? 'bg-green-100 dark:bg-green-900 border-green-300 dark:border-green-700'
+                    : 'bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'"
+                >
+                  <div class="flex justify-between items-start">
+                    <div class="flex-1">
+                      <span class="text-sm font-medium text-gray-800 dark:text-white">{{ injector.name }}</span>
+                      <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        <div>規格: {{ injector.specification }}</div>
+                        <div>循環: {{ injector.cycleSetting }}</div>
+                      </div>
+                    </div>
+                    <button
+                      @click.stop="deleteInjectorConfirm(injector.id)"
+                      class="px-2 py-1 text-xs bg-red-500 hover:bg-red-600 text-white rounded"
+                    >
+                      刪除
+                    </button>
+                  </div>
+                </div>
+                <div v-else class="text-center py-3 text-gray-400 text-sm">
+                  暫無注油器，點擊「新增」按鈕添加
+                </div>
+              </div>
+            </div>
+            
+            <!-- 編輯選中的注油器 -->
+            <div v-if="selectedInjector" class="border-t pt-3 mt-3">
+              <h5 class="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">編輯注油器: {{ selectedInjector.name }}</h5>
+              
+              <div class="space-y-2 max-h-40 overflow-y-auto">
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">名稱</label>
+                  <input
+                    v-model="selectedInjector.name"
+                    type="text"
+                    class="w-full px-2 py-1 text-sm rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">規格</label>
+                  <input
+                    v-model="selectedInjector.specification"
+                    type="text"
+                    class="w-full px-2 py-1 text-sm rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">循環時間</label>
+                  <input
+                    v-model="selectedInjector.cycleSetting"
+                    type="text"
+                    class="w-full px-2 py-1 text-sm rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">注射次數</label>
+                  <input
+                    v-model.number="selectedInjector.injectionCount"
+                    type="number"
+                    class="w-full px-2 py-1 text-sm rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">容量狀態</label>
+                  <input
+                    v-model="selectedInjector.capacityStatus"
+                    type="text"
+                    class="w-full px-2 py-1 text-sm rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">電池電壓</label>
+                  <input
+                    v-model="selectedInjector.batteryVoltage"
+                    type="text"
+                    class="w-full px-2 py-1 text-sm rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  />
+                </div>
+              </div>
+            </div>
+            
+            <button
+              @click="deleteSelectedDesk"
+              class="w-full px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors mt-3"
+            >
+              刪除設備
+            </button>
+          </div>
+          
           <!-- 未選擇時的提示 -->
           <div v-else class="text-center py-8 text-gray-500 dark:text-gray-400">
             <p class="text-sm">請選擇一個元素進行編輯</p>
@@ -322,6 +520,28 @@
                 <span class="text-xs text-gray-600 dark:text-gray-400">{{ sensor.temperature }}°C</span>
               </div>
             </div>
+            
+            <!-- 設備列表 -->
+            <div
+              v-if="currentMode === 'desks'"
+              v-for="desk in mapData.desks"
+              :key="desk.id"
+              @click="selectDesk(desk)"
+              class="p-2 rounded-lg cursor-pointer transition-colors"
+              :class="selectedDesk?.id === desk.id 
+                ? 'bg-blue-100 dark:bg-blue-900' 
+                : 'bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700'"
+            >
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-sm font-medium text-gray-800 dark:text-white">{{ desk.name }}</span>
+                  <span v-if="desk.injectors && desk.injectors.length > 0" class="text-xs text-green-600 dark:text-green-400 ml-2">
+                    🔧 {{ desk.injectors.length }} 台
+                  </span>
+                  <span v-else class="text-xs text-gray-500 dark:text-gray-400 ml-2">未配置</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -343,6 +563,9 @@ const {
   deleteSensor,
   addRoom,
   addSensor,
+  addInjector,
+  updateInjector,
+  deleteInjector,
   loadFromLocalStorage: loadData,
   resetToDefault: resetData
 } = useMapStore()
@@ -351,29 +574,107 @@ const currentMode = ref('rooms')
 const selectedRoom = ref(null)
 const selectedSensor = ref(null)
 const selectedDesk = ref(null)
+const selectedInjector = ref(null)
+const showAddInjectorForm = ref(false)
+const newInjector = ref({
+  name: '',
+  specification: '',
+  cycleSetting: '',
+  injectionCount: 1,
+  inspectionCount: 1,
+  capacityStatus: '正常',
+  pressureStatus: '正常',
+  temperatureStatus: '正常',
+  powerStatus: '正常',
+  pauseStatus: '正常',
+  reportingTimes: 1,
+  reserved: 'ffff30',
+  auxiliaryCode: '18',
+  batteryVoltage: '6.0 V'
+})
 
 const editModes = [
-  { id: 'rooms', label: '房間', icon: '🏢' },
-  { id: 'sensors', label: '感測器', icon: '🌡️' },
-  { id: 'desks', label: '辦公桌', icon: '🪑' }
+  { id: 'rooms', label: '空間', icon: '🏢' },
+  { id: 'desks', label: '設備', icon: '⚙️' }
 ]
 
 const selectRoom = (room) => {
   selectedRoom.value = room
   selectedSensor.value = null
   selectedDesk.value = null
+  selectedInjector.value = null
 }
 
 const selectSensor = (sensor) => {
   selectedSensor.value = sensor
   selectedRoom.value = null
   selectedDesk.value = null
+  selectedInjector.value = null
 }
 
 const selectDesk = (desk) => {
   selectedDesk.value = desk
   selectedRoom.value = null
   selectedSensor.value = null
+  selectedInjector.value = null
+  showAddInjectorForm.value = false
+}
+
+const selectInjector = (injector) => {
+  selectedInjector.value = injector
+}
+
+const addNewInjector = () => {
+  if (!newInjector.value.name || !newInjector.value.specification) {
+    alert('請填入注油器名稱和規格')
+    return
+  }
+  
+  addInjector(selectedDesk.value.id, {
+    name: newInjector.value.name,
+    specification: newInjector.value.specification,
+    cycleSetting: newInjector.value.cycleSetting,
+    injectionCount: newInjector.value.injectionCount,
+    inspectionCount: newInjector.value.inspectionCount,
+    capacityStatus: newInjector.value.capacityStatus,
+    pressureStatus: newInjector.value.pressureStatus,
+    temperatureStatus: newInjector.value.temperatureStatus,
+    powerStatus: newInjector.value.powerStatus,
+    pauseStatus: newInjector.value.pauseStatus,
+    reportingTimes: newInjector.value.reportingTimes,
+    reserved: newInjector.value.reserved,
+    auxiliaryCode: newInjector.value.auxiliaryCode,
+    batteryVoltage: newInjector.value.batteryVoltage
+  })
+  
+  // 重置表單
+  newInjector.value = {
+    name: '',
+    specification: '',
+    cycleSetting: '',
+    injectionCount: 1,
+    inspectionCount: 1,
+    capacityStatus: '正常',
+    pressureStatus: '正常',
+    temperatureStatus: '正常',
+    powerStatus: '正常',
+    pauseStatus: '正常',
+    reportingTimes: 1,
+    reserved: 'ffff30',
+    auxiliaryCode: '18',
+    batteryVoltage: '6.0 V'
+  }
+  showAddInjectorForm.value = false
+  selectedInjector.value = null
+}
+
+const deleteInjectorConfirm = (injectorId) => {
+  if (confirm('確定要刪除此注油器嗎?')) {
+    deleteInjector(selectedDesk.value.id, injectorId)
+    if (selectedInjector.value?.id === injectorId) {
+      selectedInjector.value = null
+    }
+  }
 }
 
 const deleteSelectedRoom = () => {
@@ -387,6 +688,17 @@ const deleteSelectedSensor = () => {
   if (selectedSensor.value && confirm(`確定要刪除感測器 ${selectedSensor.value.id} 嗎?`)) {
     deleteSensor(selectedSensor.value.id)
     selectedSensor.value = null
+  }
+}
+
+const deleteSelectedDesk = () => {
+  if (selectedDesk.value && confirm(`確定要刪除設備「${selectedDesk.value.name}」嗎?`)) {
+    const index = mapData.value.desks.findIndex(d => d.id === selectedDesk.value.id)
+    if (index !== -1) {
+      mapData.value.desks.splice(index, 1)
+    }
+    selectedDesk.value = null
+    selectedInjector.value = null
   }
 }
 
@@ -413,6 +725,18 @@ const handleMapClick = (event) => {
       temperature: 22.0
     }
     addSensor(newSensor)
+  } else if (currentMode.value === 'desks') {
+    // 新增設備 (只有位置和名稱)
+    const newDesk = {
+      name: '新設備',
+      x: x - 20,
+      y: y - 12,
+      width: 40,
+      height: 25,
+      injectors: []
+    }
+    mapData.value.desks.push(newDesk)
+    selectedDesk.value = newDesk
   }
 }
 
@@ -425,6 +749,7 @@ const loadFromLocalStorage = () => {
   selectedRoom.value = null
   selectedSensor.value = null
   selectedDesk.value = null
+  selectedInjector.value = null
 }
 
 const resetToDefault = () => {
@@ -435,19 +760,15 @@ const resetToDefault = () => {
 
 // 鍵盤控制
 const handleKeyDown = (event) => {
-  // 只有在有選中元素時才處理方向鍵
   if (!selectedRoom.value && !selectedSensor.value && !selectedDesk.value) {
     return
   }
 
-  // 檢查是否按下方向鍵
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
-    event.preventDefault() // 防止頁面滾動
-    
-    const step = event.shiftKey ? 10 : 1 // 按住 Shift 鍵時移動更快
+    event.preventDefault()
+    const step = event.shiftKey ? 10 : 1
     
     if (selectedRoom.value) {
-      // 移動房間
       switch (event.key) {
         case 'ArrowUp':
           selectedRoom.value.y = Math.max(50, selectedRoom.value.y - step)
@@ -463,7 +784,6 @@ const handleKeyDown = (event) => {
           break
       }
     } else if (selectedSensor.value) {
-      // 移動感測器
       switch (event.key) {
         case 'ArrowUp':
           selectedSensor.value.y = Math.max(50, selectedSensor.value.y - step)
@@ -479,7 +799,6 @@ const handleKeyDown = (event) => {
           break
       }
     } else if (selectedDesk.value) {
-      // 移動辦公桌
       switch (event.key) {
         case 'ArrowUp':
           selectedDesk.value.y = Math.max(50, selectedDesk.value.y - step)
@@ -500,12 +819,10 @@ const handleKeyDown = (event) => {
 
 onMounted(() => {
   loadData()
-  // 綁定鍵盤事件
   window.addEventListener('keydown', handleKeyDown)
 })
 
 onUnmounted(() => {
-  // 移除鍵盤事件監聽
   window.removeEventListener('keydown', handleKeyDown)
 })
 </script>

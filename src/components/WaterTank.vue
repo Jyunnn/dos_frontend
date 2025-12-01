@@ -1,8 +1,12 @@
 <template>
-  <div class="p-4 rounded-lg backdrop-blur-sm border transition-all duration-300 hover:scale-105 dark:bg-gray-800/30 dark:border-gray-700/50 bg-white/30 border-gray-200/50">
+  <div 
+    class="p-4 rounded-lg backdrop-blur-sm border transition-all duration-300 hover:scale-105 dark:border-blue-500/30 border-blue-200/30 neon-glow cursor-pointer" 
+    :class="[isDark ? 'card-bg-dark' : 'card-bg-light', isSelected && 'ring-2 ring-blue-500']"
+    @click="handleClick"
+  >
     <!-- 設備名稱 -->
     <div class="text-center mb-3">
-      <h4 class="text-sm font-semibold dark:text-white text-gray-800">{{ title }}</h4>
+      <h4 class="text-sm font-semibold dark:text-blue-200 text-white">{{ title }}</h4>
       <div class="text-xs mt-1" :class="getStatusColor(status)">{{ getStatusText(status) }}</div>
     </div>
 
@@ -112,10 +116,10 @@
     <!-- 水位數值顯示 -->
     <div class="text-center">
       <div class="text-lg font-bold" :class="getWaterLevelColor(waterLevel)">
-        {{ waterLevel }}%
+        {{ Number(waterLevel).toFixed(1) }}%
       </div>
-      <div class="text-xs dark:text-gray-400 text-gray-500">
-        剩餘水量
+      <div class="text-xs dark:text-blue-300 text-blue-600">
+        剩餘油量
       </div>
     </div>
 
@@ -124,7 +128,7 @@
       <svg class="w-4 h-4 text-red-500 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
         <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
       </svg>
-      <span class="text-xs text-red-500 ml-1">低水位</span>
+      <span class="text-xs text-red-500 ml-1">低油位</span>
     </div>
   </div>
 </template>
@@ -136,6 +140,10 @@ import { useTheme } from '../composables/useTheme.js'
 const { isDark } = useTheme()
 
 const props = defineProps({
+  id: {
+    type: Number,
+    required: true
+  },
   title: {
     type: String,
     required: true
@@ -149,8 +157,19 @@ const props = defineProps({
     type: String,
     default: 'normal',
     validator: (value) => ['normal', 'warning', 'error', 'maintenance'].includes(value)
+  },
+  isSelected: {
+    type: Boolean,
+    default: false
   }
 })
+
+const emit = defineEmits(['select'])
+
+// 處理點擊事件
+const handleClick = () => {
+  emit('select', props.id)
+}
 
 // 根據水位獲取水的顏色
 const getWaterColor = (level) => {

@@ -8,7 +8,7 @@
         to="/admin"
         class="px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white text-sm font-medium rounded-lg transition-colors shadow-lg"
       >
-        🔧 後台管理
+        後台管理
       </router-link>
       
       <!-- 登入按鈕 (未登入時顯示) -->
@@ -17,10 +17,10 @@
         @click="showLoginModal = true"
         class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium rounded-lg transition-colors shadow-lg"
       >
-        🔑 後台登入
+        後台登入
       </button>
       
-      <ThemeToggle />
+      <!-- <ThemeToggle /> -->
     </div>
     
     <!-- 主要版型 -->

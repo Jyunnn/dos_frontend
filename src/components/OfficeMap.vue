@@ -1,7 +1,7 @@
 <template>
-  <div class="h-full flex flex-col p-4 rounded-lg backdrop-blur-sm border dark:bg-gray-800/30 dark:border-gray-700/50 bg-white/30 border-gray-200/50">
+  <div class="h-full flex flex-col p-4 rounded-lg backdrop-blur-sm border dark:border-blue-500/30 border-blue-200/30 neon-glow" :class="isDark ? 'card-bg-dark' : 'card-bg-light'">
     <div class="flex items-center justify-between mb-3">
-      <h3 class="text-base font-semibold dark:text-white text-gray-800">辦公室地圖</h3>
+      <h3 class="text-base font-semibold dark:text-blue-100 text-blue-900">辦公室地圖</h3>
       <div class="flex items-center space-x-2">
         <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
         <span class="text-xs text-green-400">即時</span>
@@ -91,27 +91,27 @@
       </svg>
       
       <!-- 圖例 -->
-      <div class="absolute bottom-2 left-2 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded p-2">
-        <div class="text-xs font-medium dark:text-white text-gray-800 mb-1">圖例</div>
+      <!-- <div class="absolute bottom-2 left-2 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded p-2">
+        <div class="text-xs font-medium dark:text-blue-100 text-blue-900 mb-1">圖例</div>
         <div class="flex space-x-3">
           <div class="flex items-center space-x-1">
             <div class="w-2 h-2 bg-green-400 rounded-full"></div>
-            <span class="text-xs dark:text-gray-300 text-gray-600">空閒</span>
+            <span class="text-xs dark:text-blue-300 text-blue-700">空閒</span>
           </div>
           <div class="flex items-center space-x-1">
             <div class="w-2 h-2 bg-red-400 rounded-full"></div>
-            <span class="text-xs dark:text-gray-300 text-gray-600">使用中</span>
+            <span class="text-xs dark:text-blue-300 text-blue-700">使用中</span>
           </div>
           <div class="flex items-center space-x-1">
             <div class="w-2 h-2 bg-blue-400 rounded-full"></div>
-            <span class="text-xs dark:text-gray-300 text-gray-600">溫度</span>
+            <span class="text-xs dark:text-blue-300 text-blue-700">溫度</span>
           </div>
         </div>
-      </div>
+      </div> -->
     </div>
     
     <!-- 控制按鈕 -->
-    <div class="mt-2 flex justify-between items-center">
+    <!-- <div class="mt-2 flex justify-between items-center">
       <div class="flex space-x-1">
         <button
           @click="toggleRoomView"
@@ -128,10 +128,10 @@
           溫度
         </button>
       </div>
-      <div class="text-xs dark:text-gray-400 text-gray-500">
+      <div class="text-xs dark:text-blue-400 text-blue-600">
         {{ lastUpdate }}
       </div>
-    </div>
+    </div> -->
   </div>
 </template>
 

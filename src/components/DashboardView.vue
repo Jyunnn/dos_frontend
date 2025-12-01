@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-6">
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+    <div class="bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:via-blue-900 dark:to-purple-900 rounded-lg shadow-lg p-6 dark:shadow-2xl dark:shadow-blue-500/20">
       <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-4">儀表板</h2>
       
       <!-- 統計卡片 -->
@@ -64,15 +64,15 @@
     </div>
 
     <!-- 最近活動 -->
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+    <div class="bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:via-indigo-900 dark:to-gray-900 rounded-lg shadow-lg p-6 dark:shadow-2xl dark:shadow-indigo-500/20">
       <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">最近活動</h3>
       <div class="space-y-3">
-        <div class="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+        <div class="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gradient-to-r dark:from-blue-900/40 dark:to-indigo-900/40 rounded-lg dark:border dark:border-blue-700/30">
           <div class="w-2 h-2 bg-green-400 rounded-full"></div>
           <span class="text-sm text-gray-700 dark:text-gray-300">系統啟動成功</span>
           <span class="text-xs text-gray-500 dark:text-gray-400 ml-auto">剛剛</span>
         </div>
-        <div class="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+        <div class="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gradient-to-r dark:from-purple-900/40 dark:to-indigo-900/40 rounded-lg dark:border dark:border-purple-700/30">
           <div class="w-2 h-2 bg-blue-400 rounded-full"></div>
           <span class="text-sm text-gray-700 dark:text-gray-300">管理員登入</span>
           <span class="text-xs text-gray-500 dark:text-gray-400 ml-auto">1 分鐘前</span>

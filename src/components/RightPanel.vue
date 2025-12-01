@@ -11,7 +11,7 @@
       <div class="space-y-6">
         <!-- 控制台 -->
         <div>
-          <h2 class="text-2xl font-semibold mb-6 dark:text-white text-gray-800">控制面板</h2>
+          <h2 class="text-2xl font-semibold mb-6 dark:text-blue-100 text-gray-100">注油設備</h2>
           
           <!-- 快速操作按鈕 (已註解) -->
           <!-- <div class="grid grid-cols-2 gap-4">
@@ -29,27 +29,30 @@
             <WaterTank
               v-for="tank in waterTanks"
               :key="tank.id"
+              :id="tank.id"
               :title="tank.title"
               :waterLevel="tank.waterLevel"
               :status="tank.status"
+              :isSelected="selectedEquipmentId === tank.id"
+              @select="selectEquipment"
             />
           </div>
         </div>
 
         <!-- 數據視覺化區域 -->
         <div class="space-y-6">
-          <DataVisualization />
-          <MetricsPanel />
+          <!-- <DataVisualization /> -->
+          <MetricsPanel :selectedEquipmentId="selectedEquipmentId" />
         </div>
 
         <!-- 活動日誌 -->
-        <div>
+        <!-- <div>
           <ActivityLog :logs="activityLogs" />
-        </div>
+        </div> -->
 
         <!-- 功能卡片區域 (單行三列) -->
-        <div>
-          <h3 class="text-lg font-semibold mb-4 dark:text-white text-gray-800">系統功能</h3>
+        <!-- <div>
+          <h3 class="text-lg font-semibold mb-4 dark:text-blue-100 text-blue-900">系統功能</h3>
           <div class="grid grid-cols-3 gap-4">
             <FeatureCard
               v-for="feature in features"
@@ -59,7 +62,7 @@
               :icon="feature.icon"
             />
           </div>
-        </div>
+        </div> -->
       </div>
     </div>
   </div>
@@ -73,6 +76,9 @@ import ActivityLog from './ActivityLog.vue'
 import FeatureCard from './FeatureCard.vue'
 import WaterTank from './WaterTank.vue'
 import { ref, onMounted, onUnmounted } from 'vue'
+import { useEquipmentStore } from '../stores/equipmentStore.js'
+
+const equipmentStore = useEquipmentStore()
 
 // 快速操作按鈕 (已註解)
 // const quickActions = [
@@ -84,11 +90,14 @@ import { ref, onMounted, onUnmounted } from 'vue'
 
 // 水塔監控數據
 const waterTanks = ref([
-  { id: 1, title: '主水塔 A', waterLevel: 85, status: 'normal' },
-  { id: 2, title: '主水塔 B', waterLevel: 65, status: 'normal' },
-  { id: 3, title: '備用水塔', waterLevel: 32, status: 'warning' },
-  { id: 4, title: '應急水塔', waterLevel: 15, status: 'error' }
+  { id: 1, title: '注油機A', waterLevel: 85, status: 'normal' },
+  { id: 2, title: '注油機B', waterLevel: 65, status: 'normal' },
+  { id: 3, title: '注油機C', waterLevel: 32, status: 'warning' },
+  { id: 4, title: '注油機D', waterLevel: 15, status: 'error' }
 ])
+
+// 選定的設備 ID
+const selectedEquipmentId = ref(1)
 
 const activityLogs = ref([
   { id: 1, timestamp: '14:32', message: '系統自動備份完成', type: 'success' },
@@ -142,6 +151,12 @@ const updateWaterTanks = () => {
   })
 }
 
+// 選擇設備
+const selectEquipment = (equipmentId) => {
+  selectedEquipmentId.value = equipmentId
+  equipmentStore.setSelectedEquipmentId(equipmentId)
+}
+
 // 註解掉的處理函數
 // const handleAction = (actionId) => {
 //   console.log(`執行操作: ${actionId}`)
@@ -152,6 +167,10 @@ const updateWaterTanks = () => {
 let waterTankInterval
 
 onMounted(() => {
+  // 初始化 - 預設選擇第一台設備
+  selectedEquipmentId.value = 1
+  equipmentStore.setSelectedEquipmentId(1)
+  
   // 每10秒更新一次水塔數據
   waterTankInterval = setInterval(updateWaterTanks, 10000)
 })

@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 rounded-lg backdrop-blur-sm border transition-all duration-300 hover:scale-105 cursor-pointer neon-glow dark:bg-gray-800/30 dark:border-gray-700/50 dark:hover:bg-gray-800/50 bg-white/30 border-gray-200/50 hover:bg-white/50">
+  <div class="p-4 rounded-lg backdrop-blur-sm border transition-all duration-300 hover:scale-105 cursor-pointer neon-glow dark:border-pink-500/30 border-pink-200/30" :class="isDark ? 'card-bg-dark' : 'card-bg-light'">
     <!-- 圖標居中 -->
     <div class="flex flex-col items-center text-center">
       <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mb-3">
@@ -18,14 +18,18 @@
       
       <!-- 內容 -->
       <div>
-        <h3 class="text-base font-semibold mb-1 dark:text-white text-gray-800">{{ title }}</h3>
-        <p class="text-xs dark:text-gray-300 text-gray-600">{{ description }}</p>
+        <h3 class="text-base font-semibold mb-1 dark:text-blue-100 text-blue-900">{{ title }}</h3>
+        <p class="text-xs dark:text-blue-300 text-blue-700">{{ description }}</p>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { useTheme } from '../composables/useTheme.js'
+
+const { isDark } = useTheme()
+
 defineProps({
   title: String,
   description: String,
