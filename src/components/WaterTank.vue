@@ -12,7 +12,7 @@
 
     <!-- 水塔 SVG -->
     <div class="flex justify-center mb-3">
-      <svg width="60" height="80" viewBox="0 0 60 80" xmlns="http://www.w3.org/2000/svg">
+      <svg width="100" height="80" viewBox="0 0 60 80" xmlns="http://www.w3.org/2000/svg">
         <!-- 水塔外框 -->
         <rect 
           x="10" y="15" width="40" height="50" 
@@ -216,7 +216,7 @@ svg {
 }
 
 /* 水波動畫 */
-@keyframes wave {
+/* @keyframes wave {
   0%, 100% {
     transform: translateX(0);
   }
@@ -227,5 +227,5 @@ svg {
 
 rect[fill*="waterGradient"] {
   animation: wave 3s ease-in-out infinite;
-}
+} */
 </style>

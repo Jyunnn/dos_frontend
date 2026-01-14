@@ -3,22 +3,22 @@
     <!-- 主題切換按鈕 -->
     <div class="fixed top-4 right-4 z-50 flex items-center space-x-3">
       <!-- 後台連結 (登入後顯示) -->
-      <router-link
+      <!-- <router-link
         v-if="isAuthenticated"
         to="/admin"
         class="px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white text-sm font-medium rounded-lg transition-colors shadow-lg"
       >
         後台管理
-      </router-link>
+      </router-link> -->
       
       <!-- 登入按鈕 (未登入時顯示) -->
-      <button
+      <!-- <button
         v-else
         @click="showLoginModal = true"
         class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium rounded-lg transition-colors shadow-lg"
       >
         後台登入
-      </button>
+      </button> -->
       
       <!-- <ThemeToggle /> -->
     </div>
@@ -26,14 +26,14 @@
     <!-- 主要版型 -->
     <div class="flex h-screen">
       <!-- 左側面板 (50% 寬度) -->
-      <div class="w-1/2 border-r dark:border-gray-700/50 border-gray-200/50">
+      <!-- <div class="w-1/2 border-r dark:border-gray-700/50 border-gray-200/50">
         <LeftPanel />
-      </div>
+      </div> -->
       
       <!-- 右側面板 (50% 寬度) -->
-      <div class="w-1/2">
+      <!-- <div class="w-1/2"> -->
         <RightPanel />
-      </div>
+      <!-- </div> -->
     </div>
     
     <!-- 裝飾性網格背景 -->

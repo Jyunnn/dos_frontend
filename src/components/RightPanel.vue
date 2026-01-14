@@ -1,5 +1,5 @@
 <template>
-  <div class="h-screen relative overflow-hidden">
+  <div class="h-screen w-full relative overflow-hidden">
     <!-- 背景裝飾 -->
     <div class="absolute inset-0 opacity-10">
       <div class="absolute top-1/3 right-1/3 w-72 h-72 bg-gradient-to-r from-purple-400 to-pink-500 rounded-full blur-3xl pulse-slow" style="animation-delay: 0.5s;"></div>
