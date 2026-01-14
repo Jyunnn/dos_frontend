@@ -1,5 +1,8 @@
 <template>
-  <div class="h-screen w-full tech-gradient transition-all duration-300 overflow-hidden">
+  <div
+    class="min-h-screen w-full bg-[#284258] text-slate-700 font-light overflow-hidden"
+    style="--accent: rgb(255, 255, 255); --ink: rgb(255, 255, 255);"
+  >
     <!-- 主題切換按鈕 -->
     <div class="fixed top-4 right-4 z-50 flex items-center space-x-3">
       <!-- 後台連結 (登入後顯示) -->
@@ -24,7 +27,7 @@
     </div>
     
     <!-- 主要版型 -->
-    <div class="flex h-screen">
+    <div class="flex min-h-screen">
       <!-- 左側面板 (50% 寬度) -->
       <!-- <div class="w-1/2 border-r dark:border-gray-700/50 border-gray-200/50">
         <LeftPanel />
@@ -34,11 +37,6 @@
       <!-- <div class="w-1/2"> -->
         <RightPanel />
       <!-- </div> -->
-    </div>
-    
-    <!-- 裝飾性網格背景 -->
-    <div class="fixed inset-0 pointer-events-none opacity-5">
-      <div class="absolute inset-0" style="background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.3) 1px, transparent 0); background-size: 20px 20px;"></div>
     </div>
     
     <!-- 登入對話框 -->

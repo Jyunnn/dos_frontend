@@ -1,15 +1,15 @@
 <template>
-  <div class="h-full flex flex-col p-4 rounded-lg backdrop-blur-sm border dark:border-blue-500/30 border-blue-200/30 neon-glow" :class="isDark ? 'card-bg-dark' : 'card-bg-light'">
+  <div class="h-full flex flex-col p-4 rounded-lg border border-slate-200">
     <div class="flex items-center justify-between mb-3">
-      <h3 class="text-base font-semibold dark:text-blue-100 text-blue-900">辦公室地圖</h3>
+      <h3 class="text-base font-medium text-[color:var(--ink)]">辦公室地圖</h3>
       <div class="flex items-center space-x-2">
-        <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-        <span class="text-xs text-green-400">即時</span>
+        <div class="w-2 h-2 rounded-full" style="background-color: var(--accent);"></div>
+        <span class="text-xs text-[color:var(--accent)]">即時</span>
       </div>
     </div>
     
     <!-- 地圖容器 -->
-    <div class="relative bg-gray-50 dark:bg-gray-900/50 rounded-lg overflow-hidden flex-1">
+    <div class="relative bg-slate-50 rounded-lg overflow-hidden flex-1">
       <svg
         class="w-full h-full"
         viewBox="0 0 800 500"

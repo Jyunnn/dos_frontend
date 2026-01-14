@@ -1,17 +1,10 @@
 <template>
-  <div class="h-screen w-full relative overflow-hidden">
-    <!-- 背景裝飾 -->
-    <div class="absolute inset-0 opacity-10">
-      <div class="absolute top-1/3 right-1/3 w-72 h-72 bg-gradient-to-r from-purple-400 to-pink-500 rounded-full blur-3xl pulse-slow" style="animation-delay: 0.5s;"></div>
-      <div class="absolute bottom-1/3 left-1/3 w-56 h-56 bg-gradient-to-r from-indigo-400 to-cyan-500 rounded-full blur-2xl pulse-slow" style="animation-delay: 2s;"></div>
-    </div>
-
-    <!-- 可滾動的主要內容 -->
-    <div class="relative z-10 h-full overflow-y-auto custom-scrollbar p-8">
+  <div class="h-full w-full">
+    <div class="h-full overflow-y-auto p-8">
       <div class="space-y-6">
         <!-- 控制台 -->
         <div>
-          <h2 class="text-2xl font-semibold mb-6 dark:text-blue-100 text-gray-100">注油設備</h2>
+          <h2 class="text-2xl font-medium mb-6 text-[color:var(--ink)]">注油設備</h2>
           
           <!-- 快速操作按鈕 (已註解) -->
           <!-- <div class="grid grid-cols-2 gap-4">
@@ -183,43 +176,4 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* 自定義滾動條樣式 */
-.custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(99, 102, 241, 0.5) transparent;
-}
-
-/* Webkit 瀏覽器滾動條樣式 */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 8px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.6), rgba(139, 92, 246, 0.6));
-  border-radius: 4px;
-  transition: all 0.3s ease;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.8), rgba(139, 92, 246, 0.8));
-  box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
-}
-
-/* 深色模式下的滾動條 */
-.dark .custom-scrollbar {
-  scrollbar-color: rgba(59, 130, 246, 0.6) transparent;
-}
-
-.dark .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.6), rgba(147, 51, 234, 0.6));
-}
-
-.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.8), rgba(147, 51, 234, 0.8));
-  box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
-}
 </style>

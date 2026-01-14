@@ -5,7 +5,7 @@
       <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
       
       <!-- 登入框 -->
-      <div class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md p-8 transform transition-all">
+      <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md p-8 transform transition-all">
         <!-- 關閉按鈕 -->
         <button
           @click="closeModal"
@@ -18,51 +18,52 @@
 
         <!-- 標題 -->
         <div class="text-center mb-8">
-          <h2 class="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-600 bg-clip-text text-transparent mb-2">
+          <h2 class="text-3xl font-medium text-[color:var(--ink)] mb-2">
             後台登入
           </h2>
-          <p class="text-sm text-gray-500 dark:text-gray-400">請輸入您的帳號密碼</p>
+          <p class="text-sm text-slate-500">請輸入您的帳號密碼</p>
         </div>
 
         <!-- 登入表單 -->
         <form @submit.prevent="handleLogin">
           <!-- 帳號欄位 -->
           <div class="mb-4">
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label class="block text-sm font-medium text-[color:var(--ink)] mb-2">
               帳號
             </label>
             <input
               v-model="username"
               type="text"
               required
-              class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+              class="w-full px-4 py-3 rounded-lg border border-slate-200 bg-white text-slate-700 focus:ring-2 focus:ring-[color:var(--accent)] focus:border-transparent transition-all"
               placeholder="請輸入帳號"
             />
           </div>
 
           <!-- 密碼欄位 -->
           <div class="mb-6">
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label class="block text-sm font-medium text-[color:var(--ink)] mb-2">
               密碼
             </label>
             <input
               v-model="password"
               type="password"
               required
-              class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+              class="w-full px-4 py-3 rounded-lg border border-slate-200 bg-white text-slate-700 focus:ring-2 focus:ring-[color:var(--accent)] focus:border-transparent transition-all"
               placeholder="請輸入密碼"
             />
           </div>
 
           <!-- 錯誤訊息 -->
-          <div v-if="errorMessage" class="mb-4 p-3 rounded-lg bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-700">
-            <p class="text-sm text-red-600 dark:text-red-400">{{ errorMessage }}</p>
+          <div v-if="errorMessage" class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200">
+            <p class="text-sm text-red-600">{{ errorMessage }}</p>
           </div>
 
           <!-- 登入按鈕 -->
           <button
             type="submit"
-            class="w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-medium rounded-lg transition-all transform hover:scale-[1.02] active:scale-[0.98]"
+            class="w-full py-3 px-4 text-white font-medium rounded-lg transition-all transform hover:scale-[1.02] active:scale-[0.98]"
+            style="background-color: var(--accent);"
           >
             登入
           </button>
@@ -70,7 +71,7 @@
 
         <!-- 提示訊息 -->
         <div class="mt-6 text-center">
-          <p class="text-xs text-gray-500 dark:text-gray-400">
+          <p class="text-xs text-slate-500">
             測試帳號: admin / 密碼: admin123
           </p>
         </div>
