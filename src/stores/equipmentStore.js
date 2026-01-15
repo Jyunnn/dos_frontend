@@ -1,4 +1,6 @@
 import { ref } from 'vue'
+import mqttClientInstance from '../mqtt/mqttClient.js'
+import { parseMqttMessage } from '../mqtt/messageParser.js'
 
 // 定義設備資訊結構
 const equipmentData = ref({
@@ -137,6 +139,139 @@ export function useEquipmentStore() {
     }
   }
 
+  /**
+   * 從 MQTT 訊息更新設備資料
+   * @param {number} equipmentId - 設備 ID
+   * @param {Object} mqttMessage - MQTT 原始訊息
+   */
+  const updateEquipmentFromMqtt = (equipmentId, mqttMessage) => {
+    try {
+      // 使用 messageParser 解析 MQTT 訊息
+      const parsedData = parseMqttMessage(mqttMessage, equipmentId)
+      
+      if (!parsedData) {
+        console.error(`設備 ${equipmentId} 的 MQTT 訊息解析失敗`)
+        return false
+      }
+      
+      // 如果設備不存在，創建新設備資料
+      if (!equipmentData.value[equipmentId]) {
+        equipmentData.value[equipmentId] = {
+          id: equipmentId,
+          title: parsedData.title,
+          waterLevel: parsedData.waterLevel,
+          status: parsedData.status,
+          metrics: parsedData.metrics
+        }
+        console.log(`創建新設備資料: 設備 ${equipmentId}`)
+        return true
+      }
+      
+      // 更新設備資料
+      const equipment = equipmentData.value[equipmentId]
+      
+      // 更新基本資訊
+      equipment.title = parsedData.title
+      equipment.waterLevel = parsedData.waterLevel
+      equipment.status = parsedData.status
+      equipment.timestamp = parsedData.timestamp
+      
+      // 更新指標資料
+      if (parsedData.metrics && parsedData.metrics.length > 0) {
+        // 確保 equipment.metrics 存在
+        if (!equipment.metrics) {
+          equipment.metrics = []
+        }
+        
+        // 更新或添加每個指標
+        parsedData.metrics.forEach(newMetric => {
+          // 尋找對應的指標
+          const existingMetric = equipment.metrics.find(m => m.id === newMetric.id)
+          if (existingMetric) {
+            // 更新現有指標
+            existingMetric.label = newMetric.label
+            existingMetric.value = newMetric.value
+            existingMetric.change = newMetric.change
+          } else {
+            // 添加新指標
+            equipment.metrics.push({ ...newMetric })
+          }
+        })
+      }
+      
+      console.log(`成功更新設備 ${equipmentId} 的資料`)
+      return true
+    } catch (error) {
+      console.error(`更新設備 ${equipmentId} 資料時發生錯誤:`, error)
+      return false
+    }
+  }
+
+  /**
+   * 批量更新多個設備的資料
+   * @param {Array<Object>} updates - 更新資料陣列，格式為 [{ equipmentId: 1, mqttMessage: {...} }]
+   */
+  const batchUpdateEquipmentsFromMqtt = (updates) => {
+    const results = []
+    updates.forEach(update => {
+      const result = updateEquipmentFromMqtt(update.equipmentId, update.mqttMessage)
+      results.push({ equipmentId: update.equipmentId, success: result })
+    })
+    return results
+  }
+
+  /**
+   * 為指定設備訂閱 MQTT 主題
+   * @param {number} equipmentId - 設備 ID
+   * @param {string} topic - MQTT 主題
+   */
+  const subscribeToEquipmentTopic = (equipmentId, topic) => {
+    if (!mqttClientInstance.getConnectionState()) {
+      console.error('MQTT 未連線，無法訂閱設備主題')
+      return false
+    }
+    
+    try {
+      mqttClientInstance.subscribe(topic, (subscribedTopic, message) => {
+        console.log(`收到設備 ${equipmentId} 的訊息:`, message)
+        updateEquipmentFromMqtt(equipmentId, message)
+      })
+      
+      console.log(`成功為設備 ${equipmentId} 訂閱主題: ${topic}`)
+      return true
+    } catch (error) {
+      console.error(`訂閱設備 ${equipmentId} 主題失敗:`, error)
+      return false
+    }
+  }
+
+  /**
+   * 為所有現有設備訂閱 MQTT 主題
+   * @param {string} topicTemplate - 主題模板，使用 {id} 作為設備 ID 佔位符
+   */
+  const subscribeAllEquipmentsToMqtt = (topicTemplate) => {
+    const equipmentIds = Object.keys(equipmentData.value).map(id => parseInt(id))
+    equipmentIds.forEach(equipmentId => {
+      const topic = topicTemplate.replace('{id}', equipmentId)
+      subscribeToEquipmentTopic(equipmentId, topic)
+    })
+  }
+
+  /**
+   * 取消訂閱設備的 MQTT 主題
+   * @param {string} topic - 要取消訂閱的主題
+   */
+  const unsubscribeFromEquipmentTopic = (topic) => {
+    try {
+      mqttClientInstance.unsubscribe(topic)
+      console.log(`成功取消訂閱主題: ${topic}`)
+      return true
+    } catch (error) {
+      console.error(`取消訂閱主題失敗:`, error)
+      return false
+    }
+  }
+
   return {
     selectedEquipmentId,
     equipmentData,
@@ -146,6 +281,11 @@ export function useEquipmentStore() {
     getSelectedEquipmentId,
     setSelectedEquipmentId,
     updateEquipment,
-    updateEquipmentMetric
+    updateEquipmentMetric,
+    updateEquipmentFromMqtt,
+    batchUpdateEquipmentsFromMqtt,
+    subscribeToEquipmentTopic,
+    subscribeAllEquipmentsToMqtt,
+    unsubscribeFromEquipmentTopic
   }
 }
