@@ -5,7 +5,7 @@
       <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
       
       <!-- 登入框 -->
-      <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md p-8 transform transition-all">
+      <div class="relative rounded-2xl shadow-xl w-full max-w-md p-8 transform transition-all">
         <!-- 關閉按鈕 -->
         <button
           @click="closeModal"

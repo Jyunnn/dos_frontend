@@ -44,8 +44,16 @@ const equipmentData = ref({
       { id: 10, label: 'ReportingTimes', value: '1 time(s)', change: '報告次數' },
       { id: 11, label: 'Reserved', value: 'ffff30', change: '保留位' },
       { id: 12, label: 'AuxiliaryCode', value: '18', change: '輔助代碼' },
-      { id: 13, label: 'BatteryVoltage', value: '6.0 V', change: '電池電壓' }
-    ]
+      { id: 13, label: 'BatteryVoltage', value: '6.0 V', change: '電池電壓' },
+      { id: 14, label: 'RSSI', value: '-61', change: '訊號強度' },
+      { id: 15, label: 'SNR', value: '9.8', change: '訊號雜訊比' },
+      { id: 16, label: 'DeviceType', value: 'LoRa', change: '設備類型' },
+      { id: 17, label: 'SerialNumber', value: '0043018', change: '序號' }
+    ],
+    rawData: {
+      InjectorSpecification: 200,
+      RemainingOil: 64
+    }
   },
   2: {
     id: 2,
@@ -65,8 +73,16 @@ const equipmentData = ref({
       { id: 10, label: 'ReportingTimes', value: '2 time(s)', change: '報告次數' },
       { id: 11, label: 'Reserved', value: 'ffff31', change: '保留位' },
       { id: 12, label: 'AuxiliaryCode', value: '19', change: '輔助代碼' },
-      { id: 13, label: 'BatteryVoltage', value: '5.8 V', change: '電池電壓' }
-    ]
+      { id: 13, label: 'BatteryVoltage', value: '5.8 V', change: '電池電壓' },
+      { id: 14, label: 'RSSI', value: '-61', change: '訊號強度' },
+      { id: 15, label: 'SNR', value: '9.8', change: '訊號雜訊比' },
+      { id: 16, label: 'DeviceType', value: 'LoRa', change: '設備類型' },
+      { id: 17, label: 'SerialNumber', value: '0043018', change: '序號' }
+    ],
+    rawData: {
+      InjectorSpecification: 200,
+      RemainingOil: 64
+    }
   },
   3: {
     id: 3,
@@ -86,8 +102,16 @@ const equipmentData = ref({
       { id: 10, label: 'ReportingTimes', value: '3 time(s)', change: '報告次數' },
       { id: 11, label: 'Reserved', value: 'ffff32', change: '保留位' },
       { id: 12, label: 'AuxiliaryCode', value: '1a', change: '輔助代碼' },
-      { id: 13, label: 'BatteryVoltage', value: '5.5 V', change: '電池電壓' }
-    ]
+      { id: 13, label: 'BatteryVoltage', value: '5.5 V', change: '電池電壓' },
+      { id: 14, label: 'RSSI', value: '-61', change: '訊號強度' },
+      { id: 15, label: 'SNR', value: '9.8', change: '訊號雜訊比' },
+      { id: 16, label: 'DeviceType', value: 'LoRa', change: '設備類型' },
+      { id: 17, label: 'SerialNumber', value: '0043018', change: '序號' }
+    ],
+    rawData: {
+      InjectorSpecification: 200,
+      RemainingOil: 64
+    }
   },
   4: {
     id: 4,
@@ -107,8 +131,16 @@ const equipmentData = ref({
       { id: 10, label: 'ReportingTimes', value: '4 time(s)', change: '報告次數' },
       { id: 11, label: 'Reserved', value: 'ffff33', change: '保留位' },
       { id: 12, label: 'AuxiliaryCode', value: '1b', change: '輔助代碼' },
-      { id: 13, label: 'BatteryVoltage', value: '4.2 V', change: '電池電壓' }
-    ]
+      { id: 13, label: 'BatteryVoltage', value: '5.5 V', change: '電池電壓' },
+      { id: 14, label: 'RSSI', value: '-61', change: '訊號強度' },
+      { id: 15, label: 'SNR', value: '9.8', change: '訊號雜訊比' },
+      { id: 16, label: 'DeviceType', value: 'LoRa', change: '設備類型' },
+      { id: 17, label: 'SerialNumber', value: '0043018', change: '序號' }
+    ],
+    rawData: {
+      InjectorSpecification: 200,
+      RemainingOil: 64
+    }
   }
 })
 

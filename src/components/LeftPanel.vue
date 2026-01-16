@@ -1,14 +1,11 @@
 <template>
-  <div class="h-full p-6 bg-white">
+  <div class="h-full p-6">
     <div class="h-full flex flex-col max-h-screen">
       <!-- 標題區域 -->
       <div class="mb-4">
         <h1 class="text-3xl font-medium mb-2 text-[color:var(--ink)]">
-          LOGO + 專案名稱
+          YCS 注油器 + eMAP DEMO
         </h1>
-        <p class="text-base text-slate-500">
-          輔助說明內容..
-        </p>
       </div>
 
       <!-- 主要內容區域 -->
@@ -20,7 +17,7 @@
       </div>
 
       <!-- 狀態指示器 -->
-      <div class="mt-3 p-3 rounded-lg border border-slate-200">
+      <!-- <div class="mt-3 p-3 rounded-lg border border-slate-200">
         <div class="flex items-center justify-between">
           <span class="text-sm text-[color:var(--ink)]">系統狀態</span>
           <div class="flex items-center space-x-2">
@@ -28,13 +25,13 @@
             <span class="text-sm text-[color:var(--accent)]">線上</span>
           </div>
         </div>
-      </div>
+      </div> -->
     </div>
   </div>
 </template>
 
 <script setup>
-import OfficeMap from './OfficeMap.vue'
+import OfficeMap from './Map/OfficeMap.vue'
 import { useTheme } from '../composables/useTheme.js'
 
 const { isDark } = useTheme()

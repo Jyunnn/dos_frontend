@@ -3,8 +3,8 @@
     <div class="flex items-center justify-between mb-3">
       <h3 class="text-base font-medium text-[color:var(--ink)]">辦公室地圖</h3>
       <div class="flex items-center space-x-2">
-        <div class="w-2 h-2 rounded-full" style="background-color: var(--accent);"></div>
-        <span class="text-xs text-[color:var(--accent)]">即時</span>
+        <!-- <div class="w-2 h-2 rounded-full" style="background-color: var(--accent);"></div>
+        <span class="text-xs text-[color:var(--accent)]">即時</span> -->
       </div>
     </div>
     
@@ -137,8 +137,8 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useTheme } from '../composables/useTheme.js'
-import { useMapStore } from '../stores/mapStore.js'
+import { useTheme } from '../../composables/useTheme.js'
+import { useMapStore } from '../../stores/mapStore.js'
 
 const { isDark } = useTheme()
 const { mapData, loadFromLocalStorage } = useMapStore()

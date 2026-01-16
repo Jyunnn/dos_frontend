@@ -1,4 +1,5 @@
 <template>
+  <Header />
   <div
     class="min-h-screen w-full bg-[#284258] text-slate-700 font-light overflow-hidden"
     style="--accent: rgb(255, 255, 255); --ink: rgb(255, 255, 255);"
@@ -53,10 +54,9 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-// import LeftPanel from '../components/LeftPanel.vue'
+import Header from '../components/Other/Header.vue'
 import RightPanel from '../components/RightPanel.vue'
 import Footer from '../components/Other/Footer.vue'
-// import ThemeToggle from '../components/ThemeToggle.vue'
 import LoginModal from '../components/LoginModal.vue'
 import { useTheme } from '../composables/useTheme.js'
 import { useAuth } from '../composables/useAuth.js'

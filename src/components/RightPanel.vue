@@ -5,19 +5,7 @@
         <!-- 控制台 -->
         <div>
           <h2 class="text-2xl font-medium mb-6 text-[color:var(--ink)]">注油設備</h2>
-          
-          <!-- 快速操作按鈕 (已註解) -->
-          <!-- <div class="grid grid-cols-2 gap-4">
-            <ActionButton
-              v-for="action in quickActions"
-              :key="action.id"
-              :title="action.title"
-              :color="action.color"
-              @click="handleAction(action.id)"
-            />
-          </div> -->
-
-          <!-- 水塔監控區域 -->
+          <!-- 設備列表 -->
           <div class="grid grid-cols-4 gap-4">
             <WaterTank
               v-for="tank in waterTanks"
@@ -32,41 +20,18 @@
           </div>
         </div>
 
-        <!-- 數據視覺化區域 -->
+        <!-- 數值顯示區域 -->
         <div class="space-y-6">
-          <!-- <DataVisualization /> -->
           <MetricsPanel :selectedEquipmentId="selectedEquipmentId" />
         </div>
 
-        <!-- 活動日誌 -->
-        <!-- <div>
-          <ActivityLog :logs="activityLogs" />
-        </div> -->
-
-        <!-- 功能卡片區域 (單行三列) -->
-        <!-- <div>
-          <h3 class="text-lg font-semibold mb-4 dark:text-blue-100 text-blue-900">系統功能</h3>
-          <div class="grid grid-cols-3 gap-4">
-            <FeatureCard
-              v-for="feature in features"
-              :key="feature.id"
-              :title="feature.title"
-              :description="feature.description"
-              :icon="feature.icon"
-            />
-          </div>
-        </div> -->
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import ActionButton from './ActionButton.vue'
-import DataVisualization from './DataVisualization.vue'
 import MetricsPanel from './MetricsPanel.vue'
-import ActivityLog from './ActivityLog.vue'
-import FeatureCard from './FeatureCard.vue'
 import WaterTank from './WaterTank.vue'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useEquipmentStore } from '../stores/equipmentStore.js'

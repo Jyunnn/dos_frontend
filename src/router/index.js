@@ -8,11 +8,21 @@ const routes = [
     component: () => import('../views/HomeView.vue')
   },
   {
+    path: '/map',
+    name: 'Map',
+    component: () => import('../views/MapView.vue'),
+  },
+  {
+    path: '/setting',
+    name: 'DeviceSetting',
+    component: () => import('../views/DeviceSetting.vue'),
+  },
+  {
     path: '/admin',
     name: 'Admin',
     component: () => import('../components/AdminPanel.vue'),
     meta: { requiresAuth: true }
-  }
+  },
 ]
 
 const router = createRouter({
