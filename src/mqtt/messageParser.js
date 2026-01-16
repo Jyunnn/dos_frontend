@@ -81,21 +81,21 @@ const parseStatusCode = (code, type) => {
 const parseCycleSetting = (type, value1, value2) => {
   // 月設定：1~12: 1~12月, 18: 18月, 19: 24月, 20: 36月
   if (type >= 1 && type <= 12) {
-    return `${type}: ${type} 月`
+    return `${type} 個月`
   } else if (type === 18) {
-    return `18: 18 月`
+    return `18 個月`
   } else if (type === 19) {
-    return `19: 24 月`
+    return `24 個月`
   } else if (type === 20) {
-    return `20: 36 月`
+    return `36 個月`
   } 
   // 15天設定
   else if (type === 16) {
-    return `16: 15 天`
+    return `15 天`
   } 
   // 60小時設定
   else if (type === 17) {
-    return `17: 60 小時`
+    return `60 小時`
   }
   
   return `${type}: 未知設定`
@@ -248,7 +248,7 @@ export const parseMqttMessage = (message, equipmentId) => {
       { id: 8, label: 'PowerStatus', value: parseStatusCode(data.PowerStatus, 'power'), change: '電源狀態' },
       { id: 9, label: 'PauseStatus', value: parseStatusCode(data.PauseStatus, 'pause'), change: '暫停狀態' },
       { id: 10, label: 'ReportingTimes', value: `${data.ReportingTimes || 0} time(s)`, change: '報告次數' },
-      { id: 11, label: 'Reserved', value: `版本: ${version}`, change: '保留位' },
+      { id: 11, label: 'Reserved', value: `${version}`, change: '版本' },
       { id: 12, label: 'AuxiliaryCode', value: `${data.AuxiliaryCode1 || 0}${data.AuxiliaryCode2 || 0}`, change: '輔助代碼' },
       { id: 13, label: 'BatteryVoltage', value: `${(data.BatteryVoltage || 0) / 10} V`, change: '電池電壓' },
       { id: 14, label: 'RSSI', value: data.RSSI || 0, change: '訊號強度' },
@@ -260,11 +260,16 @@ export const parseMqttMessage = (message, equipmentId) => {
     // 計算設備整體狀態
     const status = calculateDeviceStatus(metrics)
     
+    // 計算水位百分比 (剩餘量 / 規格容量 * 100)
+    const waterLevel = data.InjectorSpecification > 0
+      ? Math.round((data.RemainingOil / data.InjectorSpecification) * 100 * 10) / 10
+      : 0
+    
     // 構建並返回解析後的設備資料
     const result = {
       id: equipmentId,
       title: `注油機${equipmentId}`, // 使用 equipmentId 作為標題，後續可用 S/N 或其他方式識別
-      waterLevel: data.RemainingOil || 0,
+      waterLevel: waterLevel,
       status: status,
       timestamp: timestamp,
       metrics: metrics,
