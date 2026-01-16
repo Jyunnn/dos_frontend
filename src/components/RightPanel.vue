@@ -1,6 +1,6 @@
 <template>
   <div class="h-full w-full">
-    <div class="h-full overflow-y-auto p-8">
+    <div class="h-full overflow-y-auto p-6">
       <div class="space-y-6">
         <!-- 控制台 -->
         <div>

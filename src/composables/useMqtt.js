@@ -1,0 +1,215 @@
+// MQTT Composable
+// 提供 MQTT 連線管理、狀態監控及與 equipmentStore 整合的功能
+
+import { ref, onMounted, onUnmounted } from 'vue'
+import mqttClientInstance from '../mqtt/mqttClient.js'
+import { useEquipmentStore } from '../stores/equipmentStore.js'
+
+// MQTT 連線狀態類型
+const ConnectionStatus = {
+  DISCONNECTED: 'disconnected',
+  CONNECTING: 'connecting',
+  CONNECTED: 'connected',
+  ERROR: 'error'
+}
+
+// 全局連線狀態（確保多個組件共享同一狀態）
+const connectionStatus = ref(ConnectionStatus.DISCONNECTED)
+const errorMessage = ref(null)
+const connectionCount = ref(0)
+
+/**
+ * MQTT Composable
+ * 提供 MQTT 初始化、連線管理和狀態監控功能
+ */
+export function useMqtt() {
+  const equipmentStore = useEquipmentStore()
+  
+  /**
+   * 初始化 MQTT 連線
+   * 建立連線、訂閱設備主題、綁定 equipmentStore
+   */
+  const initMqtt = async () => {
+    // 如果已連線，不重複連線
+    if (mqttClientInstance.getConnectionState()) {
+      console.log('MQTT 已連線，無需重複初始化')
+      connectionStatus.value = ConnectionStatus.CONNECTED
+      return true
+    }
+    
+    try {
+      // 設定連線中狀態
+      connectionStatus.value = ConnectionStatus.CONNECTING
+      errorMessage.value = null
+      
+      // 建立 MQTT 連線
+      await mqttClientInstance.connect()
+      
+      // 訂閱設備主題（使用萬用字元訂閱所有設備）
+      subscribeToEquipmentTopics()
+      
+      // 註冊連線狀態監聽器
+      mqttClientInstance.addConnectionListener(handleConnectionStateChange)
+      
+      console.log('MQTT 初始化完成')
+      return true
+    } catch (error) {
+      console.error('MQTT 初始化失敗:', error)
+      connectionStatus.value = ConnectionStatus.ERROR
+      errorMessage.value = error.message || '連線失敗'
+      return false
+    }
+  }
+  
+  /**
+   * 斷開 MQTT 連線
+   */
+  const disconnectMqtt = () => {
+    try {
+      // 移除連線狀態監聽器
+      mqttClientInstance.removeConnectionListener(handleConnectionStateChange)
+      
+      // 斷開連線
+      mqttClientInstance.disconnect()
+      
+      // 重置狀態
+      connectionStatus.value = ConnectionStatus.DISCONNECTED
+      errorMessage.value = null
+      
+      console.log('MQTT 連線已斷開')
+    } catch (error) {
+      console.error('斷開 MQTT 連線時發生錯誤:', error)
+    }
+  }
+  
+  /**
+   * 訂閱設備主題
+   * 使用萬用字元訂閱所有設備的資料
+   */
+  const subscribeToEquipmentTopics = () => {
+    // 訂閱所有設備的主題（萬用字元模式）
+    const topic = '#'
+    
+    mqttClientInstance.subscribe(topic, (subscribedTopic, message) => {
+      try {
+        // 從主題中提取設備 ID
+        // 主題格式：devices/{id}/data
+        const topicParts = subscribedTopic.split('/')
+        const equipmentId = parseInt(topicParts[1])
+        
+        if (isNaN(equipmentId)) {
+          console.error('無法從主題提取設備 ID:', subscribedTopic)
+          return
+        }
+        
+        // 使用 equipmentStore 更新設備資料
+        equipmentStore.updateEquipmentFromMqtt(equipmentId, message)
+      } catch (error) {
+        console.error('處理 MQTT 訊息時發生錯誤:', error)
+      }
+    })
+    
+    console.log('已訂閱設備主題:', topic)
+  }
+  
+  /**
+   * 處理連線狀態變化
+   * @param {boolean} isConnected - 是否已連線
+   * @param {Error} error - 錯誤訊息（如有）
+   */
+  const handleConnectionStateChange = (isConnected, error) => {
+    if (isConnected) {
+      connectionStatus.value = ConnectionStatus.CONNECTED
+      errorMessage.value = null
+      connectionCount.value++
+    } else {
+      connectionStatus.value = ConnectionStatus.ERROR
+      errorMessage.value = error ? error.message : '連線中斷'
+    }
+  }
+  
+  /**
+   * 重新連線到 MQTT Broker
+   */
+  const reconnectMqtt = async () => {
+    // 先斷開現有連線
+    disconnectMqtt()
+    
+    // 等待一段時間後重新連線
+    setTimeout(async () => {
+      await initMqtt()
+    }, 1000)
+  }
+  
+  /**
+   * 獲取連線狀態文字描述
+   * @returns {string} 狀態描述
+   */
+  const getConnectionStatusText = () => {
+    const statusTextMap = {
+      [ConnectionStatus.DISCONNECTED]: '未連線',
+      [ConnectionStatus.CONNECTING]: '連線中',
+      [ConnectionStatus.CONNECTED]: '已連線',
+      [ConnectionStatus.ERROR]: '連線錯誤'
+    }
+    return statusTextMap[connectionStatus.value] || '未知'
+  }
+  
+  /**
+   * 獲取連線狀態指示器顏色
+   * @returns {string} 顏色類名
+   */
+  const getConnectionStatusColor = () => {
+    const colorMap = {
+      [ConnectionStatus.DISCONNECTED]: 'bg-red-500',
+      [ConnectionStatus.CONNECTING]: 'bg-yellow-500',
+      [ConnectionStatus.CONNECTED]: 'bg-green-500',
+      [ConnectionStatus.ERROR]: 'bg-red-500'
+    }
+    return colorMap[connectionStatus.value] || 'bg-gray-500'
+  }
+  
+  /**
+   * 判斷是否為錯誤狀態
+   * @returns {boolean}
+   */
+  const isError = () => {
+    return connectionStatus.value === ConnectionStatus.ERROR
+  }
+  
+  /**
+   * 判斷是否已連線
+   * @returns {boolean}
+   */
+  const isConnected = () => {
+    return connectionStatus.value === ConnectionStatus.CONNECTED
+  }
+  
+  /**
+   * 獲取已訂閱的主題列表
+   * @returns {Array<string>}
+   */
+  const getSubscribedTopics = () => {
+    return mqttClientInstance.getSubscribedTopics()
+  }
+  
+  return {
+    // 狀態
+    connectionStatus,
+    errorMessage,
+    connectionCount,
+    
+    // 方法
+    initMqtt,
+    disconnectMqtt,
+    reconnectMqtt,
+    getConnectionStatusText,
+    getConnectionStatusColor,
+    isError,
+    isConnected,
+    getSubscribedTopics,
+    
+    // 常量
+    ConnectionStatus
+  }
+}

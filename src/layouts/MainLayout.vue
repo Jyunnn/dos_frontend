@@ -2,7 +2,7 @@
     <div class="h-dvh flex flex-col min-h-0">
         <MainHeader />
         <div class="flex flex-1 bg-background min-h-0">
-            <Sidebar class="basis-[200px] shrink-0" />
+            <!-- TODO: Sidebar 元件暫時未建立，等待後續實作 -->
             <slot />
         </div>
     </div>
@@ -15,7 +15,6 @@
 
 <script setup>
 import MainHeader from "@/components/Header.vue";
-import Sidebar from "@/components/Other/SideBar.vue";
 import ReminderModal from "@/components/Modal/ReminderModal.vue";
 import LoginUserModal from "@/components/Modal/LoginUserModal.vue";
 import Tooltip from '@/components/Other/Tooltip.vue';

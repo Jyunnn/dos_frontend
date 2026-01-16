@@ -26,8 +26,8 @@
       <!-- <ThemeToggle /> -->
     </div>
     
-    <!-- 主要版型 -->
-    <div class="flex min-h-screen">
+    <!-- 主要版型 (pb-12 避免被 fixed footer 遮擋) -->
+    <div class="flex flex-col min-h-screen pb-12">
       <!-- 左側面板 (50% 寬度) -->
       <!-- <div class="w-1/2 border-r dark:border-gray-700/50 border-gray-200/50">
         <LeftPanel />
@@ -39,20 +39,24 @@
       <!-- </div> -->
     </div>
     
+    <!-- 固定在視窗底部的 Footer -->
+    <Footer />
+    
     <!-- 登入對話框 -->
-    <LoginModal 
+    <!-- <LoginModal 
       :show="showLoginModal" 
       @close="showLoginModal = false"
       @login-success="handleLoginSuccess"
-    />
+    /> -->
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import LeftPanel from '../components/LeftPanel.vue'
+// import LeftPanel from '../components/LeftPanel.vue'
 import RightPanel from '../components/RightPanel.vue'
-import ThemeToggle from '../components/ThemeToggle.vue'
+import Footer from '../components/Other/Footer.vue'
+// import ThemeToggle from '../components/ThemeToggle.vue'
 import LoginModal from '../components/LoginModal.vue'
 import { useTheme } from '../composables/useTheme.js'
 import { useAuth } from '../composables/useAuth.js'
