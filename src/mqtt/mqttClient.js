@@ -93,6 +93,8 @@ class MqttClient {
             // 將 Buffer 轉換為字串並解析 JSON
             const messageString = message.toString()
             const messageData = JSON.parse(messageString)
+            console.log( messageData);
+            
             
             // 處理訊息
             this.handleMessage(topic, messageData)

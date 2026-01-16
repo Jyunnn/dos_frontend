@@ -2,6 +2,28 @@ import { ref } from 'vue'
 import mqttClientInstance from '../mqtt/mqttClient.js'
 import { parseMqttMessage } from '../mqtt/messageParser.js'
 
+// S/N 到設備 ID 的映射
+const serialIdMap = new Map()
+let nextEquipmentId = 1
+
+/**
+ * 根據 S/N 序號獲取或生成設備 ID
+ * @param {string} serialNumber - S/N 序號
+ * @returns {number} 設備 ID
+ */
+const getOrCreateEquipmentId = (serialNumber) => {
+  // 如果 S/N 已存在映射，返回對應的 ID
+  if (serialIdMap.has(serialNumber)) {
+    return serialIdMap.get(serialNumber)
+  }
+  
+  // 否則創建新的 ID
+  const newId = nextEquipmentId++
+  serialIdMap.set(serialNumber, newId)
+  console.log(`為 S/N "${serialNumber}" 創建新設備 ID: ${newId}`)
+  return newId
+}
+
 // 定義設備資訊結構
 const equipmentData = ref({
   1: {
@@ -141,37 +163,48 @@ export function useEquipmentStore() {
 
   /**
    * 從 MQTT 訊息更新設備資料
-   * @param {number} equipmentId - 設備 ID
+   * @param {number} equipmentId - 設備 ID（暫時未使用，根據 S/N 自動識別）
    * @param {Object} mqttMessage - MQTT 原始訊息
    */
   const updateEquipmentFromMqtt = (equipmentId, mqttMessage) => {
     try {
-      // 使用 messageParser 解析 MQTT 訊息
-      const parsedData = parseMqttMessage(mqttMessage, equipmentId)
+      // 使用 messageParser 解析 MQTT 訊息（傳入 0，解析器會重新分配 ID）
+      const parsedData = parseMqttMessage(mqttMessage, 0)
       
       if (!parsedData) {
-        console.error(`設備 ${equipmentId} 的 MQTT 訊息解析失敗`)
+        console.error('MQTT 訊息解析失敗')
         return false
       }
       
+      // 從解析後的資料中獲取 SerialNumber
+      const serialNumber = parsedData.metrics.find(m => m.label === 'SerialNumber')?.value
+      
+      if (!serialNumber || serialNumber === '未知序號') {
+        console.error('無法獲取設備 S/N，無法更新設備資料')
+        return false
+      }
+      
+      // 根據 S/N 獲取或創建設備 ID
+      const actualEquipmentId = getOrCreateEquipmentId(serialNumber)
+      
       // 如果設備不存在，創建新設備資料
-      if (!equipmentData.value[equipmentId]) {
-        equipmentData.value[equipmentId] = {
-          id: equipmentId,
-          title: parsedData.title,
+      if (!equipmentData.value[actualEquipmentId]) {
+        equipmentData.value[actualEquipmentId] = {
+          id: actualEquipmentId,
+          title: `注油機${actualEquipmentId} (${serialNumber})`,
           waterLevel: parsedData.waterLevel,
           status: parsedData.status,
+          timestamp: parsedData.timestamp,
           metrics: parsedData.metrics
         }
-        console.log(`創建新設備資料: 設備 ${equipmentId}`)
+        console.log(`創建新設備資料: ID=${actualEquipmentId}, S/N=${serialNumber}`)
         return true
       }
       
       // 更新設備資料
-      const equipment = equipmentData.value[equipmentId]
+      const equipment = equipmentData.value[actualEquipmentId]
       
       // 更新基本資訊
-      equipment.title = parsedData.title
       equipment.waterLevel = parsedData.waterLevel
       equipment.status = parsedData.status
       equipment.timestamp = parsedData.timestamp
@@ -199,10 +232,10 @@ export function useEquipmentStore() {
         })
       }
       
-      console.log(`成功更新設備 ${equipmentId} 的資料`)
+      console.log(`成功更新設備資料: ID=${actualEquipmentId}, S/N=${serialNumber}`)
       return true
     } catch (error) {
-      console.error(`更新設備 ${equipmentId} 資料時發生錯誤:`, error)
+      console.error('更新設備資料時發生錯誤:', error)
       return false
     }
   }

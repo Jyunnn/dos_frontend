@@ -1,7 +1,7 @@
 // MQTT Composable
 // 提供 MQTT 連線管理、狀態監控及與 equipmentStore 整合的功能
 
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref } from 'vue'
 import mqttClientInstance from '../mqtt/mqttClient.js'
 import { useEquipmentStore } from '../stores/equipmentStore.js'
 
@@ -17,6 +17,28 @@ const ConnectionStatus = {
 const connectionStatus = ref(ConnectionStatus.DISCONNECTED)
 const errorMessage = ref(null)
 const connectionCount = ref(0)
+
+// S/N 到設備 ID 的映射（用於識別不同設備）
+const serialIdMap = new Map()
+let nextEquipmentId = 1
+
+/**
+ * 根據 S/N 序號獲取或生成設備 ID
+ * @param {string} serialNumber - S/N 序號
+ * @returns {number} 設備 ID
+ */
+const getOrCreateEquipmentId = (serialNumber) => {
+  // 如果 S/N 已存在映射，返回對應的 ID
+  if (serialIdMap.has(serialNumber)) {
+    return serialIdMap.get(serialNumber)
+  }
+  
+  // 否則創建新的 ID
+  const newId = nextEquipmentId++
+  serialIdMap.set(serialNumber, newId)
+  console.log(`為 S/N "${serialNumber}" 創建新設備 ID: ${newId}`)
+  return newId
+}
 
 /**
  * MQTT Composable
@@ -87,23 +109,26 @@ export function useMqtt() {
    * 使用萬用字元訂閱所有設備的資料
    */
   const subscribeToEquipmentTopics = () => {
-    // 訂閱所有設備的主題（萬用字元模式）
+    // 訂閱所有主題（當前已使用 GIOT-GW/FIVEGIOT/UL/#）
     const topic = '#'
     
     mqttClientInstance.subscribe(topic, (subscribedTopic, message) => {
       try {
-        // 從主題中提取設備 ID
-        // 主題格式：devices/{id}/data
-        const topicParts = subscribedTopic.split('/')
-        const equipmentId = parseInt(topicParts[1])
+        console.log(`收到訊息 - Topic: ${subscribedTopic}`)
         
-        if (isNaN(equipmentId)) {
-          console.error('無法從主題提取設備 ID:', subscribedTopic)
+        // 過濾：只處理 GIOT-GW/FIVEGIOT/UL/ 開頭的訊息
+        if (!subscribedTopic.startsWith('GIOT-GW/FIVEGIOT/UL/')) {
+          console.log(`忽略非設備訊息: ${subscribedTopic}`)
           return
         }
         
-        // 使用 equipmentStore 更新設備資料
-        equipmentStore.updateEquipmentFromMqtt(equipmentId, message)
+        // 從訊息中提取 S/N 序號（由 messageParser 解析）
+        // 先使用預設 ID，messageParser 會在返回的資料中包含 SerialNumber
+        // 暫時使用 1 作為預設 ID，後續可以根據 S/N 或 topic 調整
+        
+        // 傳遞訊息到 equipmentStore（暫時使用 ID 1，實際應該根據 S/N 或 topic 生成）
+        // 設備 ID 將在 store 內部根據 S/N 重新分配
+        equipmentStore.updateEquipmentFromMqtt(0, message)
       } catch (error) {
         console.error('處理 MQTT 訊息時發生錯誤:', error)
       }
@@ -193,6 +218,14 @@ export function useMqtt() {
     return mqttClientInstance.getSubscribedTopics()
   }
   
+  /**
+   * 獲取 S/N 到設備 ID 的映射（供外部查詢）
+   * @returns {Object} 映射物件
+   */
+  const getSerialIdMap = () => {
+    return Object.fromEntries(serialIdMap)
+  }
+  
   return {
     // 狀態
     connectionStatus,
@@ -208,6 +241,7 @@ export function useMqtt() {
     isError,
     isConnected,
     getSubscribedTopics,
+    getSerialIdMap,
     
     // 常量
     ConnectionStatus
