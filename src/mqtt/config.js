@@ -28,7 +28,7 @@ export const mqttConfig = {
   },
   
   // Topic 前綴（暫時使用通用格式，後續可根據實際情況調整）
-  topicPrefix: import.meta.env.VITE_MQTT_TOPIC_PREFIX || 'devices/',
+  topicPrefix: import.meta.env.VITE_MQTT_TOPIC_PREFIX + '#' || "GIOT-GW/FIVEGIOT/UL/#",
   
   // QoS 等級（0: 最多一次, 1: 至少一次, 2: 恰好一次）
   qos: 1
