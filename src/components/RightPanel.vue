@@ -38,14 +38,6 @@ import { useEquipmentStore } from '../stores/equipmentStore.js'
 
 const equipmentStore = useEquipmentStore()
 
-// 快速操作按鈕 (已註解)
-// const quickActions = [
-//   { id: 'deploy', title: '部署', color: 'blue' },
-//   { id: 'backup', title: '備份', color: 'green' },
-//   { id: 'restart', title: '重啟', color: 'orange' },
-//   { id: 'optimize', title: '優化', color: 'purple' }
-// ]
-
 // 水塔監控數據
 const waterTanks = ref([
   { id: 1, title: '注油機A', waterLevel: 85, status: 'normal' },
