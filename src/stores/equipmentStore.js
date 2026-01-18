@@ -17,11 +17,75 @@ export const useEquipmentStore = defineStore('equipment', () => {
     if (serialIdMap.has(serialNumber)) {
       return serialIdMap.get(serialNumber)
     }
-    
+
     const newId = nextEquipmentId++
     serialIdMap.set(serialNumber, newId)
     console.log(`為 S/N "${serialNumber}" 創建新設備 ID: ${newId}`)
     return newId
+  }
+
+  const createPlaceholderMetrics = (serialNumber) => {
+    const safeSerial = typeof serialNumber === 'string' && serialNumber.trim() ? serialNumber.trim() : '未知序號'
+
+    return [
+      { id: 1, label: 'InjectorSpecification', value: '0ml', change: '規格' },
+      { id: 2, label: 'CycleSetting', value: '-', change: '循環時間' },
+      { id: 3, label: 'InjectionCount', value: '0 time(s)', change: '注射次數' },
+      { id: 4, label: 'InspectionCount', value: '0 time(s)', change: '巡檢次數' },
+      { id: 5, label: 'CapacityStatus', value: '未知', change: '容量狀態' },
+      { id: 6, label: 'PressureStatus', value: '未知', change: '壓力狀態' },
+      { id: 7, label: 'TemperatureStatus', value: '未知', change: '溫度狀態' },
+      { id: 8, label: 'PowerStatus', value: '未知', change: '電源狀態' },
+      { id: 9, label: 'PauseStatus', value: '未知', change: '暫停狀態' },
+      { id: 10, label: 'ReportingTimes', value: '0 time(s)', change: '報告次數' },
+      { id: 11, label: 'Reserved', value: '-', change: '版本' },
+      { id: 12, label: 'AuxiliaryCode', value: '-', change: '輔助代碼' },
+      { id: 13, label: 'BatteryVoltage', value: '0 V', change: '電池電壓' },
+      { id: 14, label: 'RSSI', value: 0, change: '訊號強度' },
+      { id: 15, label: 'SNR', value: 0, change: '訊號雜訊比' },
+      { id: 16, label: 'DeviceType', value: '-', change: '設備類型' },
+      { id: 17, label: 'SerialNumber', value: safeSerial, change: '序號' }
+    ]
+  }
+
+  const ensureEquipmentForSerial = (serialNumber, displayName) => {
+    const safeSerial = typeof serialNumber === 'string' ? serialNumber.trim() : ''
+    if (!safeSerial) return null
+
+    const equipmentId = getOrCreateEquipmentId(safeSerial)
+
+    if (!equipmentData.value[equipmentId]) {
+      equipmentData.value[equipmentId] = {
+        id: equipmentId,
+        title: displayName ? `${displayName} (${safeSerial})` : `注油機${equipmentId} (${safeSerial})`,
+        waterLevel: 0,
+        status: 'normal',
+        timestamp: '-',
+        metrics: createPlaceholderMetrics(safeSerial)
+      }
+
+      return equipmentData.value[equipmentId]
+    }
+
+    const equipment = equipmentData.value[equipmentId]
+
+    if (displayName) {
+      equipment.title = `${displayName} (${safeSerial})`
+    }
+
+    if (!Array.isArray(equipment.metrics)) {
+      equipment.metrics = createPlaceholderMetrics(safeSerial)
+      return equipment
+    }
+
+    const serialMetric = equipment.metrics.find(m => m.label === 'SerialNumber')
+    if (serialMetric) {
+      serialMetric.value = safeSerial
+    } else {
+      equipment.metrics.push({ id: 17, label: 'SerialNumber', value: safeSerial, change: '序號' })
+    }
+
+    return equipment
   }
 
   // 定義設備資訊結構
@@ -294,6 +358,25 @@ export const useEquipmentStore = defineStore('equipment', () => {
     }
   }
 
+  const ensureEquipmentsForDevices = (devices) => {
+    if (!Array.isArray(devices)) return []
+
+    return devices
+      .map(device => ensureEquipmentForSerial(device?.serial, device?.name))
+      .filter(Boolean)
+      .map(equipment => equipment.id)
+  }
+
+  const getEquipmentBySerial = (serialNumber) => {
+    const safeSerial = typeof serialNumber === 'string' ? serialNumber.trim() : ''
+    if (!safeSerial) return null
+
+    const equipmentId = serialIdMap.get(safeSerial)
+    if (!equipmentId) return null
+
+    return equipmentData.value[equipmentId] || null
+  }
+
   return {
     selectedEquipmentId,
     equipmentData,
@@ -308,6 +391,9 @@ export const useEquipmentStore = defineStore('equipment', () => {
     batchUpdateEquipmentsFromMqtt,
     subscribeToEquipmentTopic,
     subscribeAllEquipmentsToMqtt,
-    unsubscribeFromEquipmentTopic
+    unsubscribeFromEquipmentTopic,
+    ensureEquipmentForSerial,
+    ensureEquipmentsForDevices,
+    getEquipmentBySerial
   }
 })

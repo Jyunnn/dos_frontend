@@ -35,13 +35,20 @@ import MetricsPanel from './MetricsPanel.vue'
 import WaterTank from './WaterTank.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useEquipmentStore } from '../stores/equipmentStore.js'
+import { useDeviceSettingsStore } from '../stores/deviceSettingsStore.js'
 
 const equipmentStore = useEquipmentStore()
+const deviceSettingsStore = useDeviceSettingsStore()
 
-// 使用 equipmentStore 的動態資料
 const waterTanks = computed(() => {
+  if (deviceSettingsStore.configuredDevices.length > 0) {
+    return deviceSettingsStore.configuredDevices
+      .map(device => equipmentStore.ensureEquipmentForSerial(device.serial, device.name))
+      .filter(Boolean)
+  }
+
   const allEquipment = equipmentStore.getAllEquipment()
-  
+
   // 過濾掉 S/N 未知的設備
   return allEquipment.filter(equipment => {
     const serialMetric = equipment.metrics?.find(m => m.label === 'SerialNumber')
@@ -67,11 +74,9 @@ watch(waterTanks, (newTanks) => {
 }, { immediate: true })
 
 onMounted(() => {
-  // 初始化 - 如果有設備，選擇第一個
-  const allEquipment = equipmentStore.getAllEquipment()
-  if (allEquipment.length > 0) {
-    selectedEquipmentId.value = allEquipment[0].id
-    equipmentStore.setSelectedEquipmentId(allEquipment[0].id)
+  if (waterTanks.value.length > 0) {
+    selectedEquipmentId.value = waterTanks.value[0].id
+    equipmentStore.setSelectedEquipmentId(waterTanks.value[0].id)
   }
 })
 </script>
