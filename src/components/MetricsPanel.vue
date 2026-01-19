@@ -1,6 +1,7 @@
 <template>
   <div v-if="selectedEquipment">
-    <h2 class="text-2xl font-medium mb-6 mr-6 inline-block text-[color:var(--ink)]">{{ selectedEquipment.title }}資訊</h2>  <span class="text-xl text-[color:var(--ink)]"> 收執時間: </span>
+    <h2 class="text-2xl font-medium mb-6 mr-6 inline-block text-[color:var(--ink)]">{{ selectedEquipment.title }}資訊</h2>
+    <span class="text-xl text-[color:var(--ink)]">收值時間: {{ receivingTime }}</span>
     <div class="gird-wapper custom-scrollbar">
       <!--資訊列表高度限制, 禁止瀏覽器出現scrollbar-->
       <div class="grid grid-cols-4 gap-4">
@@ -21,11 +22,9 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { useTheme } from '../composables/useTheme.js'
+import { computed } from 'vue'
 import { useEquipmentStore } from '../stores/equipmentStore.js'
 
-const { isDark } = useTheme()
 const equipmentStore = useEquipmentStore()
 
 const props = defineProps({
@@ -38,6 +37,12 @@ const props = defineProps({
 // 根據選定的設備 ID 獲取設備資訊
 const selectedEquipment = computed(() => {
   return equipmentStore.getEquipmentById(props.selectedEquipmentId)
+})
+
+const receivingTime = computed(() => {
+  const timestamp = selectedEquipment.value?.timestamp
+  if (typeof timestamp !== 'string' || timestamp.trim() === '' || timestamp.trim() === '-') return '-'
+  return timestamp
 })
 
 // 根據指標值獲取顏色
