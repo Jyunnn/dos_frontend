@@ -97,7 +97,7 @@ export const useEquipmentStore = defineStore('equipment', () => {
       status: 'normal',
       metrics: [
         { id: 1, label: 'InjectorSpecification', value: '200ml', change: '規格' },
-        { id: 2, label: 'CycleSetting', value: '11: 60 hours', change: '循環時間' },
+        { id: 2, label: 'CycleSetting', value: '60 hours', change: '循環時間' },
         { id: 3, label: 'InjectionCount', value: '1 time(s)', change: '注射次數' },
         { id: 4, label: 'InspectionCount', value: '1 time(s)', change: '巡檢次數' },
         { id: 5, label: 'CapacityStatus', value: '正常', change: '容量狀態' },
@@ -126,11 +126,11 @@ export const useEquipmentStore = defineStore('equipment', () => {
       status: 'normal',
       metrics: [
         { id: 1, label: 'InjectorSpecification', value: '200ml', change: '規格' },
-        { id: 2, label: 'CycleSetting', value: '12: 72 hours', change: '循環時間' },
+        { id: 2, label: 'CycleSetting', value: '72 hours', change: '循環時間' },
         { id: 3, label: 'InjectionCount', value: '2 time(s)', change: '注射次數' },
         { id: 4, label: 'InspectionCount', value: '2 time(s)', change: '巡檢次數' },
         { id: 5, label: 'CapacityStatus', value: '正常', change: '容量狀態' },
-        { id: 6, label: 'PressureStatus', value: '01: warning', change: '壓力狀態' },
+        { id: 6, label: 'PressureStatus', value: 'warning', change: '壓力狀態' },
         { id: 7, label: 'TemperatureStatus', value: '正常', change: '溫度狀態' },
         { id: 8, label: 'PowerStatus', value: '正常', change: '電源狀態' },
         { id: 9, label: 'PauseStatus', value: '正常', change: '暫停狀態' },
@@ -155,12 +155,12 @@ export const useEquipmentStore = defineStore('equipment', () => {
       status: 'warning',
       metrics: [
         { id: 1, label: 'InjectorSpecification', value: '180ml', change: '規格' },
-        { id: 2, label: 'CycleSetting', value: '10: 48 hours', change: '循環時間' },
+        { id: 2, label: 'CycleSetting', value: '48 hours', change: '循環時間' },
         { id: 3, label: 'InjectionCount', value: '3 time(s)', change: '注射次數' },
         { id: 4, label: 'InspectionCount', value: '3 time(s)', change: '巡檢次數' },
-        { id: 5, label: 'CapacityStatus', value: '01: warning', change: '容量狀態' },
+        { id: 5, label: 'CapacityStatus', value: 'warning', change: '容量狀態' },
         { id: 6, label: 'PressureStatus', value: '正常', change: '壓力狀態' },
-        { id: 7, label: 'TemperatureStatus', value: '01: warning', change: '溫度狀態' },
+        { id: 7, label: 'TemperatureStatus', value: 'warning', change: '溫度狀態' },
         { id: 8, label: 'PowerStatus', value: '正常', change: '電源狀態' },
         { id: 9, label: 'PauseStatus', value: '正常', change: '暫停狀態' },
         { id: 10, label: 'ReportingTimes', value: '3 time(s)', change: '報告次數' },
@@ -184,14 +184,14 @@ export const useEquipmentStore = defineStore('equipment', () => {
       status: 'error',
       metrics: [
         { id: 1, label: 'InjectorSpecification', value: '220ml', change: '規格' },
-        { id: 2, label: 'CycleSetting', value: '13: 84 hours', change: '循環時間' },
+        { id: 2, label: 'CycleSetting', value: '84 hours', change: '循環時間' },
         { id: 3, label: 'InjectionCount', value: '4 time(s)', change: '注射次數' },
         { id: 4, label: 'InspectionCount', value: '1 time(s)', change: '巡檢次數' },
-        { id: 5, label: 'CapacityStatus', value: '02: error', change: '容量狀態' },
-        { id: 6, label: 'PressureStatus', value: '02: error', change: '壓力狀態' },
-        { id: 7, label: 'TemperatureStatus', value: '02: error', change: '溫度狀態' },
+        { id: 5, label: 'CapacityStatus', value: 'error', change: '容量狀態' },
+        { id: 6, label: 'PressureStatus', value: 'error', change: '壓力狀態' },
+        { id: 7, label: 'TemperatureStatus', value: 'error', change: '溫度狀態' },
         { id: 8, label: 'PowerStatus', value: '正常', change: '電源狀態' },
-        { id: 9, label: 'PauseStatus', value: '01: paused', change: '暫停狀態' },
+        { id: 9, label: 'PauseStatus', value: 'paused', change: '暫停狀態' },
         { id: 10, label: 'ReportingTimes', value: '4 time(s)', change: '報告次數' },
         { id: 11, label: 'Reserved', value: 'ffff33', change: '保留位' },
         { id: 12, label: 'AuxiliaryCode', value: '1b', change: '輔助代碼' },
@@ -258,24 +258,25 @@ export const useEquipmentStore = defineStore('equipment', () => {
       }
       
       const serialNumber = parsedData.metrics.find(m => m.label === 'SerialNumber')?.value
-      
-      if (!serialNumber || serialNumber === '未知序號') {
+      const safeSerialNumber = typeof serialNumber === 'string' ? serialNumber.trim() : ''
+
+      if (!safeSerialNumber || safeSerialNumber === '未知序號') {
         console.error('無法獲取設備 S/N，無法更新設備資料')
         return false
       }
-      
-      const actualEquipmentId = getOrCreateEquipmentId(serialNumber)
+
+      const actualEquipmentId = getOrCreateEquipmentId(safeSerialNumber)
       
       if (!equipmentData.value[actualEquipmentId]) {
         equipmentData.value[actualEquipmentId] = {
           id: actualEquipmentId,
-          title: `注油機${actualEquipmentId} (${serialNumber})`,
+          title: `注油機${actualEquipmentId} (${safeSerialNumber})`,
           waterLevel: parsedData.waterLevel,
           status: parsedData.status,
           timestamp: parsedData.timestamp,
           metrics: parsedData.metrics
         }
-        console.log(`創建新設備資料: ID=${actualEquipmentId}, S/N=${serialNumber}`)
+        console.log(`創建新設備資料: ID=${actualEquipmentId}, S/N=${safeSerialNumber}`)
         return true
       }
       
@@ -302,7 +303,7 @@ export const useEquipmentStore = defineStore('equipment', () => {
         })
       }
       
-      console.log(`成功更新設備資料: ID=${actualEquipmentId}, S/N=${serialNumber}`)
+      console.log(`成功更新設備資料: ID=${actualEquipmentId}, S/N=${safeSerialNumber}`)
       return true
     } catch (error) {
       console.error('更新設備資料時發生錯誤:', error)

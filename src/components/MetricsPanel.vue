@@ -1,6 +1,6 @@
 <template>
   <div v-if="selectedEquipment">
-    <h2 class="text-2xl font-medium mb-6 text-[color:var(--ink)]">{{ selectedEquipment.title }}資訊</h2>
+    <h2 class="text-2xl font-medium mb-6 mr-6 inline-block text-[color:var(--ink)]">{{ selectedEquipment.title }}資訊</h2>  <span class="text-xl text-[color:var(--ink)]"> 收執時間: </span>
     <div class="gird-wapper custom-scrollbar">
       <!--資訊列表高度限制, 禁止瀏覽器出現scrollbar-->
       <div class="grid grid-cols-4 gap-4">

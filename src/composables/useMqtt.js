@@ -18,27 +18,7 @@ const connectionStatus = ref(ConnectionStatus.DISCONNECTED)
 const errorMessage = ref(null)
 const connectionCount = ref(0)
 
-// S/N 到設備 ID 的映射（用於識別不同設備）
-const serialIdMap = new Map()
-let nextEquipmentId = 1
 
-/**
- * 根據 S/N 序號獲取或生成設備 ID
- * @param {string} serialNumber - S/N 序號
- * @returns {number} 設備 ID
- */
-const getOrCreateEquipmentId = (serialNumber) => {
-  // 如果 S/N 已存在映射，返回對應的 ID
-  if (serialIdMap.has(serialNumber)) {
-    return serialIdMap.get(serialNumber)
-  }
-  
-  // 否則創建新的 ID
-  const newId = nextEquipmentId++
-  serialIdMap.set(serialNumber, newId)
-  console.log(`為 S/N "${serialNumber}" 創建新設備 ID: ${newId}`)
-  return newId
-}
 
 /**
  * MQTT Composable
