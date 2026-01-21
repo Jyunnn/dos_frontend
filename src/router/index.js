@@ -23,6 +23,11 @@ const routes = [
     component: () => import('../components/AdminPanel.vue'),
     meta: { requiresAuth: true }
   },
+    {
+    path: '/:pathMatch(.*)*',
+    name: 'NotFound',
+    component: () => import('../views/NotFound.vue')
+  },
 ]
 
 const router = createRouter({
